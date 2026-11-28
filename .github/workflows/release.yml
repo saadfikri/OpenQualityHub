@@ -15,8 +15,8 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  BACKEND_IMAGE: ghcr.io/${{ github.repository }}/backend
-  FRONTEND_IMAGE: ghcr.io/${{ github.repository }}/frontend
+  BACKEND_IMAGE: ghcr.io/saadfikri/openqualityhub/backend
+  FRONTEND_IMAGE: ghcr.io/saadfikri/openqualityhub/frontend
 
 jobs:
   # ---------------------------------------------------------------------------
