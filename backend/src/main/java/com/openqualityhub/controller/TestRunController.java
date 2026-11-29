@@ -1,8 +1,10 @@
 package com.openqualityhub.controller;
 
+import com.openqualityhub.dto.response.RunDiffResponse;
 import com.openqualityhub.dto.response.TestRunDetailResponse;
 import com.openqualityhub.dto.response.TestRunResponse;
 import com.openqualityhub.service.TestRunService;
+import com.openqualityhub.service.impl.RunDiffService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ import java.util.UUID;
 public class TestRunController {
 
     private final TestRunService testRunService;
+    private final RunDiffService runDiffService;
 
     @PostMapping(value = "/import/junit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('TEST_RUN_WRITE')")
@@ -103,6 +106,15 @@ public class TestRunController {
     @Operation(summary = "Get a test run with all test cases")
     public ResponseEntity<TestRunDetailResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(testRunService.getById(id));
+    }
+
+    @GetMapping("/{id}/diff")
+    @PreAuthorize("hasAuthority('TEST_RUN_READ')")
+    @Operation(summary = "Compare test run with a previous run to see what changed")
+    public ResponseEntity<RunDiffResponse> getDiff(
+            @PathVariable UUID id,
+            @RequestParam(required = false) UUID baseRunId) {
+        return ResponseEntity.ok(runDiffService.getDiff(id, baseRunId));
     }
 
     @GetMapping

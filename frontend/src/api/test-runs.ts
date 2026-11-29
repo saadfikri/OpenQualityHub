@@ -1,5 +1,5 @@
 import api from './client';
-import type { Page, TestRun, TestRunDetail } from '@/types/api';
+import type { Page, TestRun, TestRunDetail, RunDiffResponse } from '@/types/api';
 
 export const testRunsApi = {
   getAll: (page = 0, size = 20, projectId?: string) =>
@@ -65,4 +65,9 @@ export const testRunsApi = {
 
   delete: (id: string) =>
     api.delete(`/test-runs/${id}`),
+
+  getDiff: (runId: string, baseRunId?: string): Promise<RunDiffResponse> => {
+    const params = baseRunId ? { baseRunId } : {};
+    return api.get<RunDiffResponse>(`/test-runs/${runId}/diff`, { params }).then((r) => r.data);
+  },
 };

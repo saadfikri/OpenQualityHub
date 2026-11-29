@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { testRunsApi } from '@/api/test-runs';
 import { failureAnalysisApi, type FailureAnalysisData } from '@/api/failure-analysis';
@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import {
   ArrowLeft, Brain, CheckCircle2, XCircle, AlertTriangle,
-  ThumbsUp, ThumbsDown, Loader2, Sparkles,
+  ThumbsUp, ThumbsDown, Loader2, Sparkles, GitCompare,
 } from 'lucide-react';
 import type { TestCase } from '@/types/api';
 
@@ -67,10 +67,19 @@ export function TestRunDetailPage() {
 
   return (
     <div>
-      <Button variant="ghost" onClick={() => navigate('/test-runs')} className="mb-4">
-        <ArrowLeft className="h-4 w-4" />
-        Back to Test Runs
-      </Button>
+      <div className="flex items-center justify-between mb-4">
+        <Button variant="ghost" onClick={() => navigate('/test-runs')}>
+          <ArrowLeft className="h-4 w-4" />
+          Back to Test Runs
+        </Button>
+        <Link
+          to={`/test-runs/${id}/diff`}
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[var(--oqh-blue)] bg-[var(--oqh-active-bg)] rounded-lg hover:bg-[var(--oqh-blue)]/10 transition-colors border border-[var(--oqh-blue)]/20"
+        >
+          <GitCompare className="h-4 w-4" />
+          View Changes
+        </Link>
+      </div>
 
       <div className="bg-white rounded-xl border border-[var(--oqh-border)] p-6 mb-6 shadow-[var(--oqh-shadow)] transition-all duration-200 hover:shadow-[0_4px_18px_rgba(14,43,73,.08)] hover:border-[var(--oqh-blue)]/30 hover:-translate-y-0.5">
         <div className="flex items-start justify-between">

@@ -7,6 +7,7 @@ import { TeamsPage } from '@/pages/teams/TeamsPage';
 import { ProjectsPage } from '@/pages/projects/ProjectsPage';
 import { TestRunsPage } from '@/pages/test-runs/TestRunsPage';
 import { TestRunDetailPage } from '@/pages/test-runs/TestRunDetailPage';
+import { RunDiffPage } from '@/pages/test-runs/RunDiffPage';
 import { QaRequestsPage } from '@/pages/qa-requests/QaRequestsPage';
 import { QaRequestDetailPage } from '@/pages/qa-requests/QaRequestDetailPage';
 import { QaDashboardPage } from '@/pages/qa-requests/QaDashboardPage';
@@ -63,6 +64,7 @@ function App() {
               <Route path="/projects" element={<ProjectsPage />} />
               <Route path="/test-runs" element={<TestRunsPage />} />
               <Route path="/test-runs/:id" element={<TestRunDetailPage />} />
+              <Route path="/test-runs/:id/diff" element={<RunDiffPage />} />
               <Route path="/maestro" element={<MaestroPage />} />
               <Route path="/maestro/flows" element={<MaestroFlowsPage />} />
               <Route path="/qa-requests" element={<QaRequestsPage />} />

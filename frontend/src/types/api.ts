@@ -628,3 +628,43 @@ export interface MaestroDashboardResponse {
   deviceMatrix: MaestroDeviceMatrixResponse;
   flowAnalytics: MaestroFlowAnalyticsResponse;
 }
+
+// --- Run Diff ---
+export interface RunDiffSummary {
+  newFailures: number;
+  recovered: number;
+  stillFailing: number;
+  flakyRetries: number;
+  newTests: number;
+  removedTests: number;
+  totalChanged: number;
+}
+
+export interface TestDiff {
+  testName: string;
+  suiteName: string | null;
+  className: string | null;
+  fingerprint: string;
+  previousStatus: string | null;
+  currentStatus: string | null;
+  previousDurationMs: number | null;
+  currentDurationMs: number | null;
+  errorMessage: string | null;
+  retryCount: number;
+  flakyScore: number | null;
+  failureCategory: string | null;
+}
+
+export interface RunDiffResponse {
+  currentRunId: string;
+  currentRunName: string;
+  baseRunId: string;
+  baseRunName: string;
+  summary: RunDiffSummary;
+  newFailures: TestDiff[];
+  recovered: TestDiff[];
+  stillFailing: TestDiff[];
+  flakyRetries: TestDiff[];
+  newTests: TestDiff[];
+  removedTests: TestDiff[];
+}

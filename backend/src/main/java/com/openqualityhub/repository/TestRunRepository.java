@@ -76,4 +76,7 @@ public interface TestRunRepository extends JpaRepository<TestRun, UUID> {
 
     @Query("SELECT tr.project.id, COUNT(tr) FROM TestRun tr WHERE tr.deleted = false GROUP BY tr.project.id")
     List<Object[]> countGroupedByProject();
+
+    Optional<TestRun> findFirstByProjectIdAndDeletedFalseAndExecutedAtBeforeOrderByExecutedAtDesc(
+        UUID projectId, java.time.Instant executedAt);
 }
