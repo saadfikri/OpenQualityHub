@@ -29,6 +29,7 @@ app:
       secret: dGVzdC1pbnRlZ3JhdGlvbi1zZWNyZXQta2V5LWZvci1vcGVuLXF1YWxpdHktaHViLWludGVncmF0aW9uLXRlc3Rz
       expiration-ms: 86400000
       refresh-expiration-ms: 604800000
+  registration-enabled: true
   cors:
     allowed-origins: http://localhost:5173
   rate-limit:
