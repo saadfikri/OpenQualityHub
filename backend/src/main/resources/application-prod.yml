@@ -7,6 +7,16 @@ spring:
   flyway:
     baseline-on-migrate: false
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+app:
+  security:
+    registration-enabled: false
+
 logging:
   level:
     com.openqualityhub: INFO

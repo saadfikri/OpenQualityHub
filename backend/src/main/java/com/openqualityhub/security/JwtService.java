@@ -27,9 +27,23 @@ public class JwtService {
 
     private SecretKey signingKey;
 
+    private static final String KNOWN_WEAK_SECRET = "Y29tcGxleC1zZWNyZXQta2V5LWZvci1vcGVuLXF1YWxpdHktaHViLWp3dC10b2tlbi1zaWduaW5nLWRldi1vbmx5";
+
     @PostConstruct
     void initSigningKey() {
+        if (jwtSecret == null || jwtSecret.isBlank()) {
+            throw new IllegalStateException(
+                    "JWT secret is not configured. Set the JWT_SECRET environment variable (Base64-encoded, minimum 256 bits).");
+        }
+        if (KNOWN_WEAK_SECRET.equals(jwtSecret)) {
+            throw new IllegalStateException(
+                    "JWT secret is the well-known development default. Set a unique JWT_SECRET for this environment.");
+        }
         byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException(
+                    "JWT secret must be at least 256 bits (32 bytes) when Base64-decoded. Current: " + keyBytes.length + " bytes.");
+        }
         this.signingKey = Keys.hmacShaKeyFor(keyBytes);
     }
 

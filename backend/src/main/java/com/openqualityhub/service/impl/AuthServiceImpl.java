@@ -39,11 +39,17 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
+    @org.springframework.beans.factory.annotation.Value("${app.security.registration-enabled:true}")
+    private boolean registrationEnabled;
+
     @Override
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+        if (!registrationEnabled) {
+            throw new IllegalArgumentException("Registration is currently disabled. Contact your administrator.");
+        }
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already registered: " + request.getEmail());
+            throw new IllegalArgumentException("Registration could not be completed. Please try a different email or contact support.");
         }
 
         Organization org = organizationRepository.findById(DEFAULT_ORG_ID)

@@ -12,3 +12,9 @@ spring:
 
   flyway:
     enabled: false
+
+app:
+  security:
+    jwt:
+      secret: dGVzdC1vbmx5LXNlY3JldC1rZXktZm9yLW9wZW4tcXVhbGl0eS1odWItdGVzdC1lbnZpcm9ubWVudC0yNTY=
+    registration-enabled: true

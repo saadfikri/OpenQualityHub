@@ -22,6 +22,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 import java.util.Set;
@@ -51,6 +52,8 @@ class AuthServiceImplTest {
 
     @BeforeEach
     void setUp() {
+        ReflectionTestUtils.setField(authService, "registrationEnabled", true);
+
         org = Organization.builder().name("Demo Org").build();
         org.setId(DEFAULT_ORG_ID);
 
@@ -110,8 +113,23 @@ class AuthServiceImplTest {
 
         when(userRepository.existsByEmail("existing@example.com")).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class, () -> authService.register(req));
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> authService.register(req));
+        assertFalse(ex.getMessage().contains("existing@example.com"), "Error message should not leak the email");
         verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void register_shouldThrowWhenRegistrationDisabled() {
+        ReflectionTestUtils.setField(authService, "registrationEnabled", false);
+
+        RegisterRequest req = new RegisterRequest();
+        req.setEmail("new@example.com");
+        req.setPassword("Pass123!");
+        req.setFirstName("New");
+        req.setLastName("User");
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> authService.register(req));
+        assertTrue(ex.getMessage().contains("disabled"));
     }
 
     // ---- Login ----

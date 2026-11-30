@@ -25,6 +25,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -251,13 +252,31 @@ public class DocumentationServiceImpl implements DocumentationService {
 
     // --- Health check logic ---
 
+    private static final Set<String> ALLOWED_SCHEMES = Set.of("http", "https");
+
     private DocumentationCheck checkBrokenLink(DocumentationAsset asset) {
         try {
-            HttpURLConnection conn = (HttpURLConnection) URI.create(asset.getUrl()).toURL().openConnection();
+            URI uri = URI.create(asset.getUrl());
+
+            // SSRF protection: only allow http/https schemes
+            if (uri.getScheme() == null || !ALLOWED_SCHEMES.contains(uri.getScheme().toLowerCase())) {
+                return buildCheck(asset, DocumentationCheck.CheckType.BROKEN_LINK,
+                        DocumentationCheck.CheckStatus.FAIL, "Only http/https URLs are allowed");
+            }
+
+            // SSRF protection: resolve hostname and block private/loopback/link-local addresses
+            java.net.InetAddress address = java.net.InetAddress.getByName(uri.getHost());
+            if (address.isLoopbackAddress() || address.isSiteLocalAddress()
+                    || address.isLinkLocalAddress() || address.isAnyLocalAddress()) {
+                return buildCheck(asset, DocumentationCheck.CheckType.BROKEN_LINK,
+                        DocumentationCheck.CheckStatus.FAIL, "URL resolves to a private/internal address");
+            }
+
+            HttpURLConnection conn = (HttpURLConnection) uri.toURL().openConnection();
             conn.setRequestMethod("HEAD");
             conn.setConnectTimeout(5000);
             conn.setReadTimeout(5000);
-            conn.setInstanceFollowRedirects(true);
+            conn.setInstanceFollowRedirects(false); // prevent redirect to internal URLs
             int code = conn.getResponseCode();
             conn.disconnect();
 

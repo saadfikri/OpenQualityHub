@@ -4,6 +4,7 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Cipher;
@@ -26,10 +27,16 @@ public class EncryptedStringConverter implements AttributeConverter<String, Stri
 
     private final SecretKey secretKey;
 
-    public EncryptedStringConverter(@Value("${app.encryption.key:}") String encryptionKey) {
+    public EncryptedStringConverter(@Value("${app.encryption.key:}") String encryptionKey, Environment environment) {
+        boolean isTestProfile = java.util.Arrays.asList(environment.getActiveProfiles()).contains("test");
         if (encryptionKey == null || encryptionKey.isBlank()) {
-            log.warn("Encryption key not configured (app.encryption.key). Sensitive fields will NOT be encrypted. "
-                   + "Set APP_ENCRYPTION_KEY environment variable for production.");
+            if (isTestProfile) {
+                log.info("Encryption key not configured — test profile active, encryption disabled.");
+                this.secretKey = null;
+                return;
+            }
+            log.warn("APP_ENCRYPTION_KEY not set. Webhook secrets will be stored unencrypted. "
+                   + "Set this variable before handling production data.");
             this.secretKey = null;
         } else {
             byte[] keyBytes = Base64.getDecoder().decode(encryptionKey);
