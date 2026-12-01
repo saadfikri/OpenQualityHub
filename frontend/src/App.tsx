@@ -25,6 +25,8 @@ import { TestDataPage } from '@/pages/test-data/TestDataPage';
 import { TestDataDetailPage } from '@/pages/test-data/TestDataDetailPage';
 import MaestroPage from '@/pages/maestro/MaestroPage';
 import MaestroFlowsPage from '@/pages/maestro/MaestroFlowsPage';
+import { DefectsPage } from '@/pages/defects/DefectsPage';
+import { FlakyTestsPage } from '@/pages/flaky-tests/FlakyTestsPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { ReactNode } from 'react';
@@ -67,6 +69,8 @@ function App() {
               <Route path="/test-runs/:id/diff" element={<RunDiffPage />} />
               <Route path="/maestro" element={<MaestroPage />} />
               <Route path="/maestro/flows" element={<MaestroFlowsPage />} />
+              <Route path="/defects" element={<DefectsPage />} />
+              <Route path="/flaky-tests" element={<FlakyTestsPage />} />
               <Route path="/qa-requests" element={<QaRequestsPage />} />
               <Route path="/qa-requests/:id" element={<QaRequestDetailPage />} />
               <Route path="/qa-dashboard" element={<QaDashboardPage />} />

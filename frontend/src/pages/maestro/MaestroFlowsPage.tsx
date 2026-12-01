@@ -1,10 +1,12 @@
-import { Fragment, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { Fragment, useState, useRef } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { maestroApi } from '@/api/maestro';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Smartphone } from 'lucide-react';
-import type { MaestroFlowResult } from '@/types/api';
+import { Smartphone, Upload, X, Image, Video } from 'lucide-react';
+import type { MaestroFlowResult, Page, Project } from '@/types/api';
+import api from '@/api/client';
 
 const STATUS_VARIANT: Record<MaestroFlowResult['status'], 'success' | 'danger' | 'warning' | 'default'> = {
   PASSED: 'success',
@@ -30,9 +32,11 @@ function formatDuration(ms: number | null) {
 }
 
 export default function MaestroFlowsPage() {
+  const queryClient = useQueryClient();
   const [platform, setPlatform] = useState<string | undefined>();
   const [page, setPage] = useState(0);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [showImport, setShowImport] = useState(false);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['maestro-flows', page, platform],
@@ -76,6 +80,9 @@ export default function MaestroFlowsPage() {
             <option value="ANDROID">Android</option>
             <option value="WEB">Web</option>
           </select>
+          <Button onClick={() => setShowImport(true)}>
+            <Upload className="h-4 w-4" /> Import Results
+          </Button>
         </div>
       </div>
 
@@ -83,7 +90,7 @@ export default function MaestroFlowsPage() {
         <EmptyState
           icon={<Smartphone className="h-12 w-12" />}
           title="No flow results yet"
-          description="Upload a Maestro test results file to see flow execution data here."
+          description="Import a Maestro test results file to see flow execution data here."
         />
       ) : (
         <div className="bg-white rounded-xl border border-[var(--oqh-border)] overflow-hidden shadow-[var(--oqh-shadow)]">
@@ -148,11 +155,50 @@ export default function MaestroFlowsPage() {
                       {flow.createdAt ? new Date(flow.createdAt).toLocaleDateString() : '-'}
                     </td>
                   </tr>
-                  {expandedRow === flow.id && flow.errorMessage && (
-                    <tr className="bg-red-50">
-                      <td colSpan={8} className="px-6 py-3">
-                        <div className="text-xs font-semibold text-red-700 mb-1 uppercase tracking-wider">Error</div>
-                        <div className="text-sm text-red-700 font-mono whitespace-pre-wrap">{flow.errorMessage}</div>
+                  {expandedRow === flow.id && (
+                    <tr className="bg-[#F7F9FC]">
+                      <td colSpan={8} className="px-6 py-4">
+                        <div className="space-y-3">
+                          {flow.errorMessage && (
+                            <div>
+                              <div className="text-xs font-semibold text-red-700 mb-1 uppercase tracking-wider">Error</div>
+                              <div className="text-sm text-red-700 font-mono whitespace-pre-wrap bg-red-50 rounded-lg p-3">{flow.errorMessage}</div>
+                            </div>
+                          )}
+                          {(flow.screenshotUrl || flow.videoUrl) && (
+                            <div className="flex gap-4 flex-wrap">
+                              {flow.screenshotUrl && (
+                                <div>
+                                  <div className="text-xs font-semibold text-[var(--oqh-text)] mb-1 uppercase tracking-wider flex items-center gap-1">
+                                    <Image className="h-3.5 w-3.5" /> Screenshot
+                                  </div>
+                                  <a href={flow.screenshotUrl} target="_blank" rel="noopener noreferrer">
+                                    <img
+                                      src={flow.screenshotUrl}
+                                      alt={`Screenshot: ${flow.flowName}`}
+                                      className="max-w-xs max-h-48 rounded-lg border border-[var(--oqh-border)] shadow-sm hover:shadow-md transition-shadow"
+                                    />
+                                  </a>
+                                </div>
+                              )}
+                              {flow.videoUrl && (
+                                <div>
+                                  <div className="text-xs font-semibold text-[var(--oqh-text)] mb-1 uppercase tracking-wider flex items-center gap-1">
+                                    <Video className="h-3.5 w-3.5" /> Video
+                                  </div>
+                                  <video
+                                    src={flow.videoUrl}
+                                    controls
+                                    className="max-w-sm max-h-48 rounded-lg border border-[var(--oqh-border)] shadow-sm"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          )}
+                          {!flow.errorMessage && !flow.screenshotUrl && !flow.videoUrl && (
+                            <div className="text-sm text-[var(--oqh-text-muted)]">No additional details available.</div>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   )}
@@ -186,6 +232,104 @@ export default function MaestroFlowsPage() {
           </div>
         </div>
       )}
+
+      {/* Import Modal */}
+      {showImport && <ImportModal onClose={() => setShowImport(false)} onSuccess={() => { setShowImport(false); queryClient.invalidateQueries({ queryKey: ['maestro-flows'] }); }} />}
+    </div>
+  );
+}
+
+function ImportModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [projectId, setProjectId] = useState('');
+  const [name, setName] = useState('');
+  const [environment, setEnvironment] = useState('');
+
+  const { data: projects } = useQuery<Page<Project>>({
+    queryKey: ['projects-list'],
+    queryFn: () => api.get<Page<Project>>('/projects', { params: { size: '100' } }).then((r) => r.data),
+  });
+
+  const importMutation = useMutation({
+    mutationFn: () => {
+      const file = fileRef.current?.files?.[0];
+      if (!file) throw new Error('No file selected');
+      return maestroApi.importResults(projectId, name, file, environment || undefined);
+    },
+    onSuccess,
+  });
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-md mx-4">
+        <div className="flex items-center justify-between p-5 border-b border-[var(--oqh-border)]">
+          <h2 className="text-lg font-semibold text-[var(--oqh-text)]">Import Maestro Results</h2>
+          <button onClick={onClose} className="p-1 hover:bg-[#F7F9FC] rounded-md">
+            <X className="h-5 w-5 text-[var(--oqh-text-muted)]" />
+          </button>
+        </div>
+        <form
+          onSubmit={(e) => { e.preventDefault(); importMutation.mutate(); }}
+          className="p-5 space-y-4"
+        >
+          <div>
+            <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Project *</label>
+            <select
+              value={projectId}
+              onChange={(e) => setProjectId(e.target.value)}
+              required
+              className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]"
+            >
+              <option value="">Select project</option>
+              {(projects?.content ?? []).map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Run Name *</label>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              placeholder="e.g., Nightly regression"
+              className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Environment</label>
+            <input
+              value={environment}
+              onChange={(e) => setEnvironment(e.target.value)}
+              placeholder="e.g., staging"
+              className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Results File (JSON) *</label>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".json"
+              required
+              className="w-full text-sm text-[var(--oqh-text-muted)] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-[var(--oqh-active-bg)] file:text-[var(--oqh-blue)] hover:file:bg-[var(--oqh-blue)]/10"
+            />
+          </div>
+          {importMutation.isError && (
+            <div className="text-sm text-red-600">
+              Import failed. Please check the file format and try again.
+            </div>
+          )}
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium rounded-lg border border-[var(--oqh-border)] text-[var(--oqh-text)] hover:bg-[#F7F9FC] transition-colors">
+              Cancel
+            </button>
+            <Button type="submit" disabled={importMutation.isPending}>
+              {importMutation.isPending ? 'Importing...' : 'Import'}
+            </Button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

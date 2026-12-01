@@ -1,7 +1,15 @@
 import api from './client';
 import type { Page, UserProfile } from '@/types/api';
 
+export interface RoleItem {
+  id: string;
+  name: string;
+}
+
 export const usersApi = {
+  getRoles: () =>
+    api.get<RoleItem[]>('/users/roles').then((r) => r.data),
+
   getAll: (params?: Record<string, string>) =>
     api.get<Page<UserProfile>>('/users', { params }).then((r) => r.data),
 

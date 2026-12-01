@@ -1,10 +1,13 @@
 package com.openqualityhub.service.impl;
 
+import com.openqualityhub.dto.request.CreateReleaseRequest;
+import com.openqualityhub.dto.request.UpdateReleaseRequest;
 import com.openqualityhub.dto.response.ReleaseResponse;
 import com.openqualityhub.entity.Project;
 import com.openqualityhub.entity.Release;
 import com.openqualityhub.exception.ResourceNotFoundException;
 import com.openqualityhub.mapper.ReleaseMapper;
+import com.openqualityhub.repository.ProjectRepository;
 import com.openqualityhub.repository.ReleaseRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +33,7 @@ import static org.mockito.Mockito.*;
 class ReleaseServiceImplTest {
 
     @Mock private ReleaseRepository releaseRepository;
+    @Mock private ProjectRepository projectRepository;
     @Mock private ReleaseMapper releaseMapper;
 
     @InjectMocks
@@ -69,6 +73,8 @@ class ReleaseServiceImplTest {
             .build();
     }
 
+    // ---- Get By ID ----
+
     @Test
     void getById_shouldUseSoftDeleteAwareQuery() {
         when(releaseRepository.findByIdAndDeletedFalse(releaseId)).thenReturn(Optional.of(release));
@@ -102,6 +108,8 @@ class ReleaseServiceImplTest {
         assertEquals("Test Project", result.getProjectName());
     }
 
+    // ---- Get By Project ----
+
     @Test
     void getByProjectId_shouldReturnPaginatedResults() {
         Pageable pageable = PageRequest.of(0, 10);
@@ -129,6 +137,8 @@ class ReleaseServiceImplTest {
         assertEquals(0, result.getTotalElements());
         assertTrue(result.getContent().isEmpty());
     }
+
+    // ---- Get All ----
 
     @Test
     void getAll_shouldReturnPaginatedResults() {
@@ -183,5 +193,143 @@ class ReleaseServiceImplTest {
 
         verify(releaseRepository).findByDeletedFalse(pageable);
         verify(releaseRepository, never()).findAll(pageable);
+    }
+
+    // ---- Create ----
+
+    @Test
+    void create_shouldCreateReleaseAndReturnResponse() {
+        CreateReleaseRequest request = CreateReleaseRequest.builder()
+            .projectId(projectId)
+            .releaseVersion("2.0.0")
+            .name("New Release")
+            .description("Description")
+            .targetDate(LocalDate.of(2027, 1, 15))
+            .build();
+
+        when(projectRepository.findByIdAndDeletedFalse(projectId)).thenReturn(Optional.of(project));
+        when(releaseRepository.existsByReleaseVersionAndProjectId("2.0.0", projectId)).thenReturn(false);
+        when(releaseRepository.save(any(Release.class))).thenAnswer(inv -> {
+            Release r = inv.getArgument(0);
+            r.setId(UUID.randomUUID());
+            return r;
+        });
+        when(releaseMapper.toResponse(any(Release.class))).thenReturn(mockResponse);
+
+        ReleaseResponse result = releaseService.create(request);
+
+        assertNotNull(result);
+        verify(projectRepository).findByIdAndDeletedFalse(projectId);
+        verify(releaseRepository).save(any(Release.class));
+    }
+
+    @Test
+    void create_shouldThrowWhenProjectNotFound() {
+        CreateReleaseRequest request = CreateReleaseRequest.builder()
+            .projectId(projectId)
+            .releaseVersion("2.0.0")
+            .build();
+
+        when(projectRepository.findByIdAndDeletedFalse(projectId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> releaseService.create(request));
+        verify(releaseRepository, never()).save(any());
+    }
+
+    @Test
+    void create_shouldThrowWhenVersionAlreadyExists() {
+        CreateReleaseRequest request = CreateReleaseRequest.builder()
+            .projectId(projectId)
+            .releaseVersion("1.0.0")
+            .build();
+
+        when(projectRepository.findByIdAndDeletedFalse(projectId)).thenReturn(Optional.of(project));
+        when(releaseRepository.existsByReleaseVersionAndProjectId("1.0.0", projectId)).thenReturn(true);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> releaseService.create(request));
+        assertTrue(ex.getMessage().contains("1.0.0"));
+        verify(releaseRepository, never()).save(any());
+    }
+
+    // ---- Update ----
+
+    @Test
+    void update_shouldUpdateFieldsAndReturnResponse() {
+        UpdateReleaseRequest request = UpdateReleaseRequest.builder()
+            .name("Updated Name")
+            .description("Updated desc")
+            .status("IN_PROGRESS")
+            .targetDate(LocalDate.of(2027, 3, 1))
+            .build();
+
+        when(releaseRepository.findByIdAndDeletedFalse(releaseId)).thenReturn(Optional.of(release));
+        when(releaseRepository.save(any(Release.class))).thenReturn(release);
+        when(releaseMapper.toResponse(release)).thenReturn(mockResponse);
+
+        ReleaseResponse result = releaseService.update(releaseId, request);
+
+        assertNotNull(result);
+        assertEquals("Updated Name", release.getName());
+        assertEquals("Updated desc", release.getDescription());
+        assertEquals(Release.ReleaseStatus.IN_PROGRESS, release.getStatus());
+        verify(releaseRepository).save(release);
+    }
+
+    @Test
+    void update_shouldThrowWhenReleaseNotFound() {
+        when(releaseRepository.findByIdAndDeletedFalse(releaseId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+            () -> releaseService.update(releaseId, UpdateReleaseRequest.builder().name("x").build()));
+    }
+
+    @Test
+    void update_shouldThrowWhenNewVersionAlreadyExists() {
+        UpdateReleaseRequest request = UpdateReleaseRequest.builder()
+            .releaseVersion("3.0.0")
+            .build();
+
+        when(releaseRepository.findByIdAndDeletedFalse(releaseId)).thenReturn(Optional.of(release));
+        when(releaseRepository.existsByReleaseVersionAndProjectId("3.0.0", projectId)).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class, () -> releaseService.update(releaseId, request));
+        verify(releaseRepository, never()).save(any());
+    }
+
+    @Test
+    void update_shouldAllowSameVersionWithoutConflict() {
+        UpdateReleaseRequest request = UpdateReleaseRequest.builder()
+            .releaseVersion("1.0.0")
+            .build();
+
+        when(releaseRepository.findByIdAndDeletedFalse(releaseId)).thenReturn(Optional.of(release));
+        when(releaseRepository.save(any(Release.class))).thenReturn(release);
+        when(releaseMapper.toResponse(release)).thenReturn(mockResponse);
+
+        ReleaseResponse result = releaseService.update(releaseId, request);
+
+        assertNotNull(result);
+        verify(releaseRepository).save(release);
+    }
+
+    // ---- Delete ----
+
+    @Test
+    void delete_shouldSoftDeleteRelease() {
+        when(releaseRepository.findByIdAndDeletedFalse(releaseId)).thenReturn(Optional.of(release));
+        when(releaseRepository.save(any(Release.class))).thenReturn(release);
+
+        releaseService.delete(releaseId);
+
+        assertTrue(release.isDeleted());
+        verify(releaseRepository).save(release);
+    }
+
+    @Test
+    void delete_shouldThrowWhenNotFound() {
+        when(releaseRepository.findByIdAndDeletedFalse(releaseId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> releaseService.delete(releaseId));
+        verify(releaseRepository, never()).save(any());
     }
 }

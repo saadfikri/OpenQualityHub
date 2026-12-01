@@ -18,4 +18,6 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
     Optional<Role> findByIdAndDeletedFalse(UUID id);
 
     List<Role> findByOrganizationId(UUID organizationId);
+
+    List<Role> findByOrganizationIdAndDeletedFalse(UUID organizationId);
 }

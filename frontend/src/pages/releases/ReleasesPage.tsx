@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
 } from 'recharts';
 import {
   Rocket, CheckCircle2, AlertTriangle, XCircle, ArrowRight,
-  Calendar, ShieldCheck, ShieldX, HelpCircle,
+  Calendar, ShieldCheck, ShieldX, HelpCircle, Plus, X,
 } from 'lucide-react';
 import { releasesApi } from '@/api/releases';
-import type { ReleaseDashboard, ReleaseReadinessSummary } from '@/types/api';
+import type { CreateReleasePayload } from '@/api/releases';
+import { Button } from '@/components/ui/Button';
+import type { ReleaseDashboard, ReleaseReadinessSummary, Page, Project } from '@/types/api';
+import api from '@/api/client';
 
 const GATE_CONFIG: Record<string, { color: string; bg: string; text: string; icon: typeof CheckCircle2 }> = {
   PASS: { color: '#10b981', bg: 'bg-emerald-100', text: 'text-emerald-700', icon: CheckCircle2 },
@@ -110,11 +113,27 @@ function ReleaseCard({ release }: { release: ReleaseReadinessSummary }) {
 }
 
 export function ReleasesPage() {
+  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>('');
+  const [showCreate, setShowCreate] = useState(false);
 
   const { data: dashboard, isLoading } = useQuery<ReleaseDashboard>({
     queryKey: ['release-dashboard'],
     queryFn: releasesApi.getDashboard,
+  });
+
+  const { data: projects } = useQuery<Page<Project>>({
+    queryKey: ['projects-list'],
+    queryFn: () => api.get<Page<Project>>('/projects', { params: { size: '100' } }).then((r) => r.data),
+    enabled: showCreate,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: CreateReleasePayload) => releasesApi.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['release-dashboard'] });
+      setShowCreate(false);
+    },
   });
 
   if (isLoading) {
@@ -160,6 +179,9 @@ export function ReleasesPage() {
             Quality gate status and readiness across active releases
           </p>
         </div>
+        <Button onClick={() => { createMutation.reset(); setShowCreate(true); }}>
+          <Plus className="h-4 w-4" /> New Release
+        </Button>
       </div>
 
       {/* Summary cards */}
@@ -227,6 +249,67 @@ export function ReleasesPage() {
       {filtered.length === 0 && (
         <div className="text-center py-12 text-[#9BA8B9]">
           No releases match the current filter.
+        </div>
+      )}
+
+      {/* Create Release Modal */}
+      {showCreate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4">
+            <div className="flex items-center justify-between p-5 border-b border-[var(--oqh-border)]">
+              <h2 className="text-lg font-semibold text-[var(--oqh-text)]">New Release</h2>
+              <button onClick={() => setShowCreate(false)} className="p-1 hover:bg-[#F7F9FC] rounded-md">
+                <X className="h-5 w-5 text-[var(--oqh-text-muted)]" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                createMutation.mutate({
+                  projectId: fd.get('projectId') as string,
+                  releaseVersion: fd.get('releaseVersion') as string,
+                  name: (fd.get('name') as string) || undefined,
+                  description: (fd.get('description') as string) || undefined,
+                  targetDate: (fd.get('targetDate') as string) || undefined,
+                });
+              }}
+              className="p-5 space-y-4"
+            >
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Project *</label>
+                <select name="projectId" required className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]">
+                  <option value="">Select project</option>
+                  {(projects?.content ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Version *</label>
+                <input name="releaseVersion" required placeholder="e.g., 2.0.0" className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Name</label>
+                <input name="name" placeholder="e.g., Holiday Release" className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Description</label>
+                <textarea name="description" rows={2} className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Target Date</label>
+                <input name="targetDate" type="date" className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]" />
+              </div>
+              {createMutation.isError && (
+                <div className="text-sm text-red-600">Failed to create release. Please check the version is unique.</div>
+              )}
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 text-sm font-medium rounded-lg border border-[var(--oqh-border)] text-[var(--oqh-text)] hover:bg-[#F7F9FC] transition-colors">Cancel</button>
+                <Button type="submit" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? 'Creating...' : 'Create Release'}
+                </Button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>
