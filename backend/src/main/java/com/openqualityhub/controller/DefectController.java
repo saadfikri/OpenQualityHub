@@ -3,7 +3,6 @@ package com.openqualityhub.controller;
 import com.openqualityhub.dto.request.CreateDefectRequest;
 import com.openqualityhub.dto.request.UpdateDefectRequest;
 import com.openqualityhub.dto.response.DefectResponse;
-import com.openqualityhub.security.JwtService;
 import com.openqualityhub.service.DefectService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -66,6 +65,9 @@ public class DefectController {
             @RequestParam(required = false) String severity,
             @RequestParam(required = false) String status,
             @PageableDefault(size = 20, sort = "createdAt") Pageable pageable) {
+        if (severity != null && status != null) {
+            return ResponseEntity.ok(defectService.getBySeverityAndStatus(severity, status, pageable));
+        }
         if (projectId != null) {
             return ResponseEntity.ok(defectService.getByProjectId(projectId, pageable));
         }

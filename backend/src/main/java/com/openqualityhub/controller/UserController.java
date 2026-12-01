@@ -4,6 +4,8 @@ import com.openqualityhub.dto.request.AssignRoleRequest;
 import com.openqualityhub.dto.request.ChangePasswordRequest;
 import com.openqualityhub.dto.request.UpdateUserRequest;
 import com.openqualityhub.dto.response.UserResponse;
+import com.openqualityhub.entity.Role;
+import com.openqualityhub.repository.RoleRepository;
 import com.openqualityhub.security.UserPrincipal;
 import com.openqualityhub.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,6 +20,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -27,6 +31,7 @@ import java.util.UUID;
 public class UserController {
 
     private final UserService userService;
+    private final RoleRepository roleRepository;
 
     @GetMapping
     @PreAuthorize("hasAuthority('USER_READ')")
@@ -67,6 +72,18 @@ public class UserController {
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         userService.changePassword(principal.getId(), request);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/roles")
+    @PreAuthorize("hasAuthority('USER_READ')")
+    @Operation(summary = "List available roles for the current organization")
+    public ResponseEntity<List<Map<String, Object>>> listRoles(Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        List<Map<String, Object>> roles = roleRepository.findByOrganizationIdAndDeletedFalse(principal.getOrganizationId())
+            .stream()
+            .map(r -> Map.<String, Object>of("id", r.getId(), "name", r.getName()))
+            .toList();
+        return ResponseEntity.ok(roles);
     }
 
     @PutMapping("/{id}/role")

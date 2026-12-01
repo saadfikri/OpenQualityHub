@@ -21,6 +21,7 @@ public class ReleaseResponse {
     private String status;
     private LocalDate targetDate;
     private LocalDate actualDate;
+    private String releaseNotes;
     private UUID projectId;
     private String projectName;
     private Instant createdAt;

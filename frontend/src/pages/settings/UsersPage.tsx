@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Users, Power, PowerOff } from 'lucide-react';
 import { usersApi } from '@/api/users';
+import type { RoleItem } from '@/api/users';
 import { Badge } from '@/components/ui/Badge';
 import type { Page, UserProfile } from '@/types/api';
-
-const ROLES = ['ADMIN', 'QA_MANAGER', 'QA_ENGINEER', 'DEVELOPER', 'VIEWER'];
 
 export function UsersPage() {
   const [page, setPage] = useState(0);
@@ -15,6 +14,13 @@ export function UsersPage() {
     queryKey: ['users', page],
     queryFn: () => usersApi.getAll({ page: String(page), size: '20', sort: 'createdAt,desc' }),
   });
+
+  const { data: roles } = useQuery<RoleItem[]>({
+    queryKey: ['roles'],
+    queryFn: usersApi.getRoles,
+  });
+
+  const roleMap = new Map((roles ?? []).map((r) => [r.name, r.id]));
 
   const roleMutation = useMutation({
     mutationFn: ({ id, roleId }: { id: string; roleId: string }) =>
@@ -41,6 +47,7 @@ export function UsersPage() {
   }
 
   const users = data?.content ?? [];
+  const roleNames = (roles ?? []).map((r) => r.name);
 
   return (
     <div className="space-y-6">
@@ -102,26 +109,21 @@ export function UsersPage() {
                 <td className="px-6 py-4 whitespace-nowrap">
                   <select
                     value={user.roleName || ''}
+                    disabled={!roles || roles.length === 0}
                     onChange={(e) => {
-                      // We need to map role name to roleId. For simplicity, use the current roleId
-                      // and find the matching role. In a real app you'd fetch roles list.
-                      // Here we pass the role name and let the backend resolve it.
-                      // Actually, we need the roleId. We'll use a workaround:
-                      // assign by posting the role name-based lookup.
-                      // For now, we prompt for confirmation.
                       const roleName = e.target.value;
-                      if (roleName !== user.roleName) {
-                        // We don't have roleId for other roles, so we'll need to
-                        // store a roles map. For MVP, we'll skip if we don't have it.
-                        // The API needs roleId. We'll handle this with a roles query.
-                        handleRoleChange(user.id, roleName);
+                      if (roleName && roleName !== user.roleName) {
+                        const roleId = roleMap.get(roleName);
+                        if (roleId) {
+                          roleMutation.mutate({ id: user.id, roleId });
+                        }
                       }
                     }}
-                    className="text-sm border border-[var(--oqh-border)] rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]"
+                    className="text-sm border border-[var(--oqh-border)] rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)] disabled:opacity-50"
                   >
-                    {ROLES.map((role) => (
+                    {roleNames.map((role) => (
                       <option key={role} value={role}>
-                        {role.replace('_', ' ')}
+                        {role.replaceAll('_', ' ')}
                       </option>
                     ))}
                   </select>
@@ -203,17 +205,4 @@ export function UsersPage() {
       )}
     </div>
   );
-
-  // Helper to handle role change - uses role name to find roleId via API
-  function handleRoleChange(userId: string, _roleName: string) {
-    // For role assignment we need the roleId. Since we have it on the current user's role,
-    // we need to fetch all roles or use a known mapping.
-    // For now, we use a simple approach: fetch all users and find one with that role.
-    // Better approach: use a dedicated roles API. Since we don't have one yet,
-    // we'll use the roleId from users who already have that role.
-    const userWithRole = users.find((u) => u.roleName === _roleName);
-    if (userWithRole?.roleId) {
-      roleMutation.mutate({ id: userId, roleId: userWithRole.roleId });
-    }
-  }
 }

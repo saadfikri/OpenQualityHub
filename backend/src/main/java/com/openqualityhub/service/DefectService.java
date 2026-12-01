@@ -15,6 +15,7 @@ public interface DefectService {
     Page<DefectResponse> getByProjectId(UUID projectId, Pageable pageable);
     Page<DefectResponse> getBySeverity(String severity, Pageable pageable);
     Page<DefectResponse> getByStatus(String status, Pageable pageable);
+    Page<DefectResponse> getBySeverityAndStatus(String severity, String status, Pageable pageable);
     Page<DefectResponse> getAll(Pageable pageable);
     void delete(UUID id);
 }

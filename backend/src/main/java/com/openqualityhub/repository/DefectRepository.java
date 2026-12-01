@@ -41,6 +41,8 @@ public interface DefectRepository extends JpaRepository<Defect, UUID> {
 
     Page<Defect> findByStatusAndDeletedFalse(Defect.DefectStatus status, Pageable pageable);
 
+    Page<Defect> findBySeverityAndStatusAndDeletedFalse(Defect.Severity severity, Defect.DefectStatus status, Pageable pageable);
+
     long countByStatusAndDeletedFalse(Defect.DefectStatus status);
 
     long countBySeverityAndDeletedFalse(Defect.Severity severity);

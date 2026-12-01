@@ -125,6 +125,14 @@ public class DefectServiceImpl implements DefectService {
     }
 
     @Override
+    public Page<DefectResponse> getBySeverityAndStatus(String severity, String status, Pageable pageable) {
+        Defect.Severity sev = Defect.Severity.valueOf(severity);
+        Defect.DefectStatus defectStatus = Defect.DefectStatus.valueOf(status);
+        return defectRepository.findBySeverityAndStatusAndDeletedFalse(sev, defectStatus, pageable)
+            .map(defectMapper::toResponse);
+    }
+
+    @Override
     public Page<DefectResponse> getAll(Pageable pageable) {
         return defectRepository.findByDeletedFalse(pageable).map(defectMapper::toResponse);
     }
