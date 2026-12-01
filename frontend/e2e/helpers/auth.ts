@@ -514,6 +514,21 @@ export async function mockApiRoutes(page: Page) {
     });
   });
 
+  // Users — roles endpoint (must be before the generic users route)
+  await page.route('**/api/v1/users/roles*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        { id: 'role-admin', name: 'ADMIN' },
+        { id: 'role-manager', name: 'MANAGER' },
+        { id: 'role-tester', name: 'TESTER' },
+        { id: 'role-viewer', name: 'VIEWER' },
+        { id: 'role-dev', name: 'DEVELOPER' },
+      ]),
+    });
+  });
+
   // Users
   await page.route('**/api/v1/users*', async (route) => {
     await route.fulfill({
