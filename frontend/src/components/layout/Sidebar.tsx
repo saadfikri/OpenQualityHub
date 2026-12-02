@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, FolderKanban, TestTube2, Database, ClipboardList, BarChart3, FileText, Rocket, Plug, GitBranch, ScrollText, Settings, LogOut, Smartphone, Bug, AlertTriangle } from 'lucide-react';
+import { LayoutDashboard, Users, FolderKanban, TestTube2, Database, ClipboardList, BarChart3, FileText, Rocket, Plug, GitBranch, ScrollText, Settings, LogOut, Smartphone, Bug, AlertTriangle, Gauge, Shield, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 
@@ -14,6 +14,9 @@ const navigation = [
   { name: 'Test Data', href: '/test-data', icon: Database },
   { name: 'QA Requests', href: '/qa-requests', icon: ClipboardList },
   { name: 'QA Dashboard', href: '/qa-dashboard', icon: BarChart3 },
+  { name: 'QA Services', href: '/qa-services', icon: BookOpen },
+  { name: 'Capacity', href: '/capacity', icon: Gauge },
+  { name: 'SLA', href: '/sla', icon: Shield },
   { name: 'Documentation', href: '/documentation', icon: FileText },
   { name: 'Releases', href: '/releases', icon: Rocket },
   { name: 'Integrations', href: '/integrations', icon: Plug },

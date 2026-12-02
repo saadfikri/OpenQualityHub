@@ -431,6 +431,9 @@ test.describe('Layout & Sidebar', () => {
     await expect(sidebar.getByRole('link', { name: 'Integrations' })).toBeVisible();
     await expect(sidebar.getByRole('link', { name: 'Audit Trail' })).toBeVisible();
     await expect(sidebar.getByRole('link', { name: 'Users' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'QA Services' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Capacity' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'SLA' })).toBeVisible();
   });
 
   test('sidebar highlights active page', async ({ page }) => {
@@ -480,6 +483,9 @@ test.describe('Navigation Flow', () => {
       { link: 'Integrations', url: /\/integrations/ },
       { link: 'Audit Trail', url: /\/audit/ },
       { link: 'Users', url: /\/settings\/users/ },
+      { link: 'QA Services', url: /\/qa-services/ },
+      { link: 'Capacity', url: /\/capacity/ },
+      { link: 'SLA', url: /\/sla/ },
     ];
 
     await page.goto('/');

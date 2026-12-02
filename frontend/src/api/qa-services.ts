@@ -1,4 +1,27 @@
 import api from './client';
+import type { Page } from '@/types/api';
+
+export interface SlaItem {
+  id: string;
+  name: string;
+  description: string | null;
+  priorityLevel: number;
+  responseTimeHours: number;
+  resolutionTimeHours: number;
+  businessHoursOnly: boolean;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateSlaPayload {
+  name: string;
+  description?: string;
+  priorityLevel: number;
+  responseTimeHours: number;
+  resolutionTimeHours: number;
+  businessHoursOnly?: boolean;
+}
 
 export const qaServicesApi = {
   list: (params?: Record<string, string>) =>
@@ -39,8 +62,18 @@ export const qaRequestsApi = {
 };
 
 export const slaApi = {
-  listActive: () =>
-    api.get('/sla/active').then((r) => r.data),
+  getAll: (params?: Record<string, string>) =>
+    api.get<Page<SlaItem>>('/sla', { params }).then((r) => r.data),
+  getActive: () =>
+    api.get<SlaItem[]>('/sla/active').then((r) => r.data),
+  getById: (id: string) =>
+    api.get<SlaItem>(`/sla/${id}`).then((r) => r.data),
+  create: (data: CreateSlaPayload) =>
+    api.post<SlaItem>('/sla', data).then((r) => r.data),
+  update: (id: string, data: CreateSlaPayload) =>
+    api.put<SlaItem>(`/sla/${id}`, data).then((r) => r.data),
+  delete: (id: string) =>
+    api.delete(`/sla/${id}`),
 };
 
 export const capacityApi = {

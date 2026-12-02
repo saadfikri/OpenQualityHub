@@ -26,7 +26,12 @@ import { TestDataDetailPage } from '@/pages/test-data/TestDataDetailPage';
 import MaestroPage from '@/pages/maestro/MaestroPage';
 import MaestroFlowsPage from '@/pages/maestro/MaestroFlowsPage';
 import { DefectsPage } from '@/pages/defects/DefectsPage';
+import { DefectDetailPage } from '@/pages/defects/DefectDetailPage';
 import { FlakyTestsPage } from '@/pages/flaky-tests/FlakyTestsPage';
+import { FlakyTestDetailPage } from '@/pages/flaky-tests/FlakyTestDetailPage';
+import { CapacityPage } from '@/pages/capacity/CapacityPage';
+import { SlaPage } from '@/pages/sla/SlaPage';
+import { QaServiceCatalogPage } from '@/pages/qa-services/QaServiceCatalogPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { ReactNode } from 'react';
@@ -70,7 +75,12 @@ function App() {
               <Route path="/maestro" element={<MaestroPage />} />
               <Route path="/maestro/flows" element={<MaestroFlowsPage />} />
               <Route path="/defects" element={<DefectsPage />} />
+              <Route path="/defects/:id" element={<DefectDetailPage />} />
               <Route path="/flaky-tests" element={<FlakyTestsPage />} />
+              <Route path="/flaky-tests/:id" element={<FlakyTestDetailPage />} />
+              <Route path="/capacity" element={<CapacityPage />} />
+              <Route path="/sla" element={<SlaPage />} />
+              <Route path="/qa-services" element={<QaServiceCatalogPage />} />
               <Route path="/qa-requests" element={<QaRequestsPage />} />
               <Route path="/qa-requests/:id" element={<QaRequestDetailPage />} />
               <Route path="/qa-dashboard" element={<QaDashboardPage />} />
