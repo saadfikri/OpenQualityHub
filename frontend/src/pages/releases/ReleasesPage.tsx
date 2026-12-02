@@ -7,9 +7,10 @@ import {
 import {
   Rocket, CheckCircle2, AlertTriangle, XCircle, ArrowRight,
   Calendar, ShieldCheck, ShieldX, HelpCircle, Plus, X,
+  Pencil, Trash2,
 } from 'lucide-react';
 import { releasesApi } from '@/api/releases';
-import type { CreateReleasePayload } from '@/api/releases';
+import type { CreateReleasePayload, UpdateReleasePayload } from '@/api/releases';
 import { Button } from '@/components/ui/Button';
 import type { ReleaseDashboard, ReleaseReadinessSummary, Page, Project } from '@/types/api';
 import api from '@/api/client';
@@ -57,7 +58,7 @@ function ScoreGauge({ score }: { score: number | null }) {
   );
 }
 
-function ReleaseCard({ release }: { release: ReleaseReadinessSummary }) {
+function ReleaseCard({ release, onEdit, onDelete }: { release: ReleaseReadinessSummary; onEdit: (release: ReleaseReadinessSummary) => void; onDelete: (release: ReleaseReadinessSummary) => void }) {
   const gate = release.gateStatus ? GATE_CONFIG[release.gateStatus] : null;
   const GateIcon = gate?.icon ?? HelpCircle;
 
@@ -108,6 +109,26 @@ function ReleaseCard({ release }: { release: ReleaseReadinessSummary }) {
           <ArrowRight className="h-3.5 w-3.5 ml-2 opacity-0 group-hover:opacity-100 transition-opacity text-[var(--oqh-blue)]" />
         </div>
       </div>
+
+      {/* Action row */}
+      <div className="mt-3 pt-3 border-t border-[var(--oqh-border)] flex items-center justify-end gap-1">
+        <button
+          type="button"
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); onEdit(release); }}
+          className="p-1.5 rounded-md hover:bg-[#F7F9FC] text-[var(--oqh-text-muted)] hover:text-[var(--oqh-text)] transition-colors"
+          title="Edit release"
+        >
+          <Pencil className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(release); }}
+          className="p-1.5 rounded-md hover:bg-[#F7F9FC] text-[var(--oqh-text-muted)] hover:text-red-600 transition-colors"
+          title="Delete release"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      </div>
     </Link>
   );
 }
@@ -116,6 +137,8 @@ export function ReleasesPage() {
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [showCreate, setShowCreate] = useState(false);
+  const [editingRelease, setEditingRelease] = useState<ReleaseReadinessSummary | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ReleaseReadinessSummary | null>(null);
 
   const { data: dashboard, isLoading } = useQuery<ReleaseDashboard>({
     queryKey: ['release-dashboard'],
@@ -133,6 +156,22 @@ export function ReleasesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['release-dashboard'] });
       setShowCreate(false);
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateReleasePayload }) => releasesApi.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['release-dashboard'] });
+      setEditingRelease(null);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => releasesApi.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['release-dashboard'] });
+      setDeleteTarget(null);
     },
   });
 
@@ -242,13 +281,117 @@ export function ReleasesPage() {
       {/* Release cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {filtered.map((release) => (
-          <ReleaseCard key={release.releaseId} release={release} />
+          <ReleaseCard
+            key={release.releaseId}
+            release={release}
+            onEdit={(r) => { updateMutation.reset(); setEditingRelease(r); }}
+            onDelete={(r) => { deleteMutation.reset(); setDeleteTarget(r); }}
+          />
         ))}
       </div>
 
       {filtered.length === 0 && (
         <div className="text-center py-12 text-[#9BA8B9]">
           No releases match the current filter.
+        </div>
+      )}
+
+      {/* Edit Release Modal */}
+      {editingRelease && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4">
+            <div className="flex items-center justify-between p-5 border-b border-[var(--oqh-border)]">
+              <h2 className="text-lg font-semibold text-[var(--oqh-text)]">Edit Release</h2>
+              <button onClick={() => setEditingRelease(null)} className="p-1 hover:bg-[#F7F9FC] rounded-md">
+                <X className="h-5 w-5 text-[var(--oqh-text-muted)]" />
+              </button>
+            </div>
+            <form
+              key={editingRelease.releaseId}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                updateMutation.mutate({
+                  id: editingRelease.releaseId,
+                  data: {
+                    releaseVersion: (fd.get('releaseVersion') as string) || undefined,
+                    name: (fd.get('name') as string) || undefined,
+                    description: (fd.get('description') as string) || undefined,
+                    status: (fd.get('status') as string) || undefined,
+                    targetDate: (fd.get('targetDate') as string) || undefined,
+                    releaseNotes: (fd.get('releaseNotes') as string) || undefined,
+                  },
+                });
+              }}
+              className="p-5 space-y-4"
+            >
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Version</label>
+                <input name="releaseVersion" defaultValue={editingRelease.releaseVersion} className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Name</label>
+                <input name="name" defaultValue={editingRelease.releaseName ?? ''} className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Description</label>
+                <textarea name="description" rows={2} className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Status</label>
+                <select name="status" defaultValue={editingRelease.releaseStatus} className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]">
+                  {Object.entries(STATUS_LABELS).map(([key, label]) => (
+                    <option key={key} value={key}>{label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Target Date</label>
+                <input name="targetDate" type="date" defaultValue={editingRelease.targetDate ?? ''} className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--oqh-text)] mb-1">Release Notes</label>
+                <textarea name="releaseNotes" rows={3} className="w-full border border-[var(--oqh-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--oqh-blue)]" />
+              </div>
+              {updateMutation.isError && (
+                <div className="text-sm text-red-600">Failed to update release. Please try again.</div>
+              )}
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingRelease(null)} className="px-4 py-2 text-sm font-medium rounded-lg border border-[var(--oqh-border)] text-[var(--oqh-text)] hover:bg-[#F7F9FC] transition-colors">Cancel</button>
+                <Button type="submit" disabled={updateMutation.isPending}>
+                  {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-sm mx-4">
+            <div className="p-5">
+              <h2 className="text-lg font-semibold text-[var(--oqh-text)] mb-2">Delete Release</h2>
+              <p className="text-sm text-[var(--oqh-text-muted)]">
+                Are you sure you want to delete release <span className="font-semibold text-[var(--oqh-text)]">{deleteTarget.releaseVersion}</span>? This action cannot be undone.
+              </p>
+              {deleteMutation.isError && (
+                <div className="text-sm text-red-600 mt-3">Failed to delete release. Please try again.</div>
+              )}
+              <div className="flex justify-end gap-2 mt-5">
+                <button type="button" onClick={() => setDeleteTarget(null)} className="px-4 py-2 text-sm font-medium rounded-lg border border-[var(--oqh-border)] text-[var(--oqh-text)] hover:bg-[#F7F9FC] transition-colors">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => deleteMutation.mutate(deleteTarget.releaseId)}
+                  disabled={deleteMutation.isPending}
+                  className="px-4 py-2 text-sm font-medium rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50"
+                >
+                  {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

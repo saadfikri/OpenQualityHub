@@ -32,6 +32,10 @@ export const MOCK_AUTH_RESPONSE = {
     'FAILURE_ANALYSIS_READ', 'FAILURE_ANALYSIS_WRITE',
     'USER_READ', 'USER_WRITE',
     'AUDIT_READ',
+    'SLA_READ', 'SLA_WRITE',
+    'CAPACITY_READ', 'CAPACITY_WRITE',
+    'DEFECT_DELETE',
+    'RELEASE_READ', 'RELEASE_WRITE', 'RELEASE_DELETE',
   ],
 };
 
@@ -553,7 +557,7 @@ export async function mockApiRoutes(page: Page) {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ results: [], totalResults: 0 }),
+      body: JSON.stringify({ results: [], totalCount: 0 }),
     });
   });
 
@@ -627,6 +631,15 @@ export async function mockApiRoutes(page: Page) {
     });
   });
 
+  // SLA sub-paths (active) — MUST be before the generic SLA route
+  await page.route('**/api/v1/sla/active*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    });
+  });
+
   // SLA configs
   await page.route('**/api/v1/sla*', async (route) => {
     await route.fulfill({
@@ -634,6 +647,40 @@ export async function mockApiRoutes(page: Page) {
       contentType: 'application/json',
       body: JSON.stringify({
         content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true,
+      }),
+    });
+  });
+
+  // Capacity overview
+  await page.route('**/api/v1/capacity/overview*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        teams: [], totalAvailableHours: 0, totalAllocatedHours: 0, totalActiveRequests: 0,
+      }),
+    });
+  });
+
+  // QA Services
+  await page.route('**/api/v1/qa-services*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true,
+      }),
+    });
+  });
+
+  // Flaky tests summary — MUST be before the generic flaky-tests route
+  await page.route('**/api/v1/flaky-tests/summary*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        totalTestIdentities: 0, flakyTestCount: 0, flakyPercentage: 0,
+        byClassification: [], byProject: [],
       }),
     });
   });
