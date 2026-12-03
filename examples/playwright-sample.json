@@ -1,0 +1,96 @@
+{
+  "config": {
+    "configFile": "playwright.config.ts",
+    "rootDir": "/app",
+    "projects": [
+      { "name": "chromium", "testDir": "tests" }
+    ]
+  },
+  "suites": [
+    {
+      "title": "Login Tests",
+      "file": "tests/login.spec.ts",
+      "specs": [
+        {
+          "title": "should display login form",
+          "ok": true,
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "expected",
+              "results": [
+                { "status": "passed", "duration": 1234, "startTime": "2026-12-01T10:00:00.000Z" }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "should login with valid credentials",
+          "ok": true,
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "expected",
+              "results": [
+                { "status": "passed", "duration": 3456, "startTime": "2026-12-01T10:00:02.000Z" }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "should show error on invalid password",
+          "ok": false,
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 5000,
+                  "startTime": "2026-12-01T10:00:06.000Z",
+                  "error": {
+                    "message": "Expected text \"Invalid credentials\" but found \"Server error\"",
+                    "stack": "Error: Expected text \"Invalid credentials\" but found \"Server error\"\n    at tests/login.spec.ts:34:5"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dashboard Tests",
+      "file": "tests/dashboard.spec.ts",
+      "specs": [
+        {
+          "title": "should load dashboard metrics",
+          "ok": true,
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "expected",
+              "results": [
+                { "status": "passed", "duration": 2100, "startTime": "2026-12-01T10:01:00.000Z" }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "should display charts",
+          "ok": true,
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "expected",
+              "results": [
+                { "status": "passed", "duration": 1800, "startTime": "2026-12-01T10:01:03.000Z" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

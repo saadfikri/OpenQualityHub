@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Activity, TrendingUp } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
@@ -16,6 +17,7 @@ function formatDuration(ms: number | null) {
 }
 
 export function FlakyTestsPage() {
+  const navigate = useNavigate();
   const [page, setPage] = useState(0);
   const [flakyOnly, setFlakyOnly] = useState(true);
 
@@ -158,7 +160,7 @@ export function FlakyTestsPage() {
           </thead>
           <tbody className="bg-white divide-y divide-[var(--oqh-border)]">
             {tests.map((t) => (
-              <tr key={t.id} className="hover:bg-[#F7F9FC] transition-colors">
+              <tr key={t.id} className="hover:bg-[#F7F9FC] transition-colors cursor-pointer" onClick={() => navigate(`/flaky-tests/${t.id}`)}>
                 <td className="px-6 py-4">
                   <div className="text-sm font-medium text-[var(--oqh-text)]">{t.testName}</div>
                   {t.className && <div className="text-xs text-[var(--oqh-text-muted)] font-mono">{t.className}</div>}

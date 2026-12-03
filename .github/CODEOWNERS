@@ -1,0 +1,15 @@
+# Open Quality Hub - Code Owners
+# These owners will be automatically requested for review on PRs.
+
+# Default owner for everything
+* @saadfikri
+
+# Backend
+/backend/ @saadfikri
+
+# Frontend
+/frontend/ @saadfikri
+
+# Infrastructure & CI/CD
+/.github/ @saadfikri
+/docker-compose.yml @saadfikri

@@ -159,7 +159,8 @@ public class DashboardServiceImpl implements DashboardService {
         Map<UUID, BigDecimal> map = new HashMap<>();
         for (Object[] row : rows) {
             if (row[0] != null && row[1] != null) {
-                map.put((UUID) row[0], (BigDecimal) row[1]);
+                Number val = (Number) row[1];
+                map.put((UUID) row[0], val instanceof BigDecimal bd ? bd : BigDecimal.valueOf(val.doubleValue()));
             }
         }
         return map;

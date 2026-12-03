@@ -4,7 +4,8 @@
 
 | Version | Supported          |
 |---------|--------------------|
-| 0.1.x   | Yes                |
+| 0.2.x   | Yes                |
+| 0.1.x   | Security fixes only |
 
 ## Reporting a Vulnerability
 
@@ -52,7 +53,7 @@ The following are in scope for security reports:
 Open Quality Hub implements defense-in-depth:
 
 - **Authentication**: JWT with access/refresh token rotation
-- **Authorization**: Role-Based Access Control with 5 roles and 37 granular permissions
+- **Authorization**: Role-Based Access Control with 5 roles and 44 granular permissions
 - **Password storage**: BCrypt hashing
 - **API security**: Rate limiting on auth endpoints, security response headers
 - **Webhook validation**: HMAC-SHA256 signature verification with constant-time comparison

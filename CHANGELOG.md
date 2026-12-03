@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2025-11-28
+## [0.2.0] - 2026-11-28
 
 ### Added
 
@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Performance** — Caffeine caching (dashboard 5min, 500 max entries), lazy fetching with `default_batch_fetch_size: 20`, aggregated GROUP BY queries, 10 performance indexes, HikariCP tuning
-- **Security** — Hardened JWT auth, expanded to 39+ permissions, strengthened RBAC enforcement, rate limiting with Caffeine
+- **Security** — Hardened JWT auth, expanded to 44 permissions, strengthened RBAC enforcement, rate limiting with Caffeine
 - **Database** — 42 entities, 6 Flyway migrations (V1-V6), cross-layer enum CHECK constraints, CASCADE deletes on Maestro FK references
 - **Testing** — 563 unit tests (up from 507), 52 E2E Playwright tests (up from 10)
 - **Frontend** — Maestro pages (dashboard + flows), error state handling, React Fragment key fixes
@@ -32,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - N+1 query prevention with `@EntityGraph` and batch fetch size
 - Database CHECK constraints blocking non-JUnit/Playwright imports
 
-## [0.1.0] - 2025-11-12
+## [0.1.0] - 2026-11-24
 
 ### Added
 
@@ -80,7 +80,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Platform
 - JWT authentication with access/refresh token rotation
-- Role-Based Access Control (5 roles, 39+ permissions)
+- Role-Based Access Control (5 roles, 44 permissions)
 - Rate limiting on authentication endpoints
 - Security response headers
 - PostgreSQL 17 with Flyway migrations
@@ -90,5 +90,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Swagger UI / OpenAPI documentation
 - React 19 frontend with TypeScript, Tailwind CSS v4, Recharts
 
-[1.0.0]: https://github.com/saadfikri/OpenQualityHub/compare/v0.1.0...v1.0.0
+[0.2.0]: https://github.com/saadfikri/OpenQualityHub/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/saadfikri/OpenQualityHub/releases/tag/v0.1.0

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bug, Plus, X, Trash2, Edit3 } from 'lucide-react';
 import { defectsApi } from '@/api/defects';
@@ -27,6 +28,7 @@ const STATUS_VARIANT: Record<string, 'danger' | 'success' | 'info' | 'warning' |
 };
 
 export function DefectsPage() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(0);
   const [severityFilter, setSeverityFilter] = useState('');
@@ -159,7 +161,7 @@ export function DefectsPage() {
           </thead>
           <tbody className="bg-white divide-y divide-[var(--oqh-border)]">
             {defects.map((d) => (
-              <tr key={d.id} className="hover:bg-[#F7F9FC] transition-colors">
+              <tr key={d.id} className="hover:bg-[#F7F9FC] transition-colors cursor-pointer" onClick={() => navigate(`/defects/${d.id}`)}>
                 <td className="px-6 py-4">
                   <div className="text-sm font-medium text-[var(--oqh-text)]">{d.title}</div>
                   {d.component && <div className="text-xs text-[var(--oqh-text-muted)]">{d.component}</div>}
@@ -173,14 +175,14 @@ export function DefectsPage() {
                 <td className="px-6 py-4">
                   <div className="flex gap-1">
                     <button
-                      onClick={() => { setEditingDefect(d); setShowModal(true); createMutation.reset(); updateMutation.reset(); }}
+                      onClick={(e) => { e.stopPropagation(); setEditingDefect(d); setShowModal(true); createMutation.reset(); updateMutation.reset(); }}
                       className="p-1.5 text-[var(--oqh-text-muted)] hover:text-[var(--oqh-blue)] rounded-md hover:bg-[#F7F9FC] transition-colors"
                       title="Edit"
                     >
                       <Edit3 className="h-4 w-4" />
                     </button>
                     <button
-                      onClick={() => { if (confirm('Delete this defect?')) deleteMutation.mutate(d.id); }}
+                      onClick={(e) => { e.stopPropagation(); if (confirm('Delete this defect?')) deleteMutation.mutate(d.id); }}
                       className="p-1.5 text-[var(--oqh-text-muted)] hover:text-red-600 rounded-md hover:bg-red-50 transition-colors"
                       title="Delete"
                     >
