@@ -68,13 +68,16 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: when-authorized
   info:
     build:
       enabled: true
+  metrics:
+    tags:
+      application: open-quality-hub
 
 anthropic:
   api-key: ${ANTHROPIC_API_KEY:}

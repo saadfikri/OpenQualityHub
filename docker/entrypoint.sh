@@ -3,7 +3,7 @@ set -e
 
 echo "Starting Open Quality Hub..."
 
-# Start nginx in background (serves frontend + proxies API)
+# Start nginx in background (port 9000 > 1024, no root needed)
 nginx
 
 # Start Spring Boot backend in foreground
