@@ -70,13 +70,17 @@ jobs:
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
 
       - name: Type check
         working-directory: frontend
@@ -97,7 +101,7 @@ jobs:
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -129,8 +133,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build backend image
-        run: docker build -t openqualityhub/backend:test ./backend
-
-      - name: Build frontend image
-        run: docker build -t openqualityhub/frontend:test ./frontend
+      - name: Build all-in-one image
+        run: docker build -t openqualityhub/openqualityhub:test .

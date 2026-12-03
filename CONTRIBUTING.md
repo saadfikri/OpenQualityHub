@@ -17,8 +17,8 @@ Thank you for your interest in contributing to Open Quality Hub. This guide will
 ### Prerequisites
 
 - Java 21+
-- Node.js 20+
-- PostgreSQL 16+
+- Node.js 18+
+- PostgreSQL 17+
 - Maven 3.8+
 
 ### Backend
@@ -43,9 +43,14 @@ npm run dev
 cd backend
 mvn test
 
-# Frontend type checking
+# Frontend type checking and lint
 cd frontend
 npx tsc --noEmit
+npm run lint
+
+# E2E tests (requires backend running)
+cd frontend
+npx playwright test
 ```
 
 ## Code Style

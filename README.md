@@ -17,7 +17,7 @@ One command center for test intelligence, release confidence, and cross-team QA 
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791.svg)](https://www.postgresql.org/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[Website](https://openqualityhub.org) · [Live Demo](https://demo.openqualityhub.org) · [Getting Started](#-getting-started) · [API Docs](#-api-reference) · [Contributing](CONTRIBUTING.md)
+[Live Demo](https://demo.openqualityhub.org) · [Getting Started](#getting-started) · [Docker](#docker-recommended) · [API Docs](#api-reference) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 

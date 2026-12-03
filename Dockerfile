@@ -43,7 +43,8 @@ FROM eclipse-temurin:21-jre-alpine
 # Install nginx for static file serving + reverse proxy
 RUN apk add --no-cache nginx && \
     mkdir -p /run/nginx && \
-    addgroup -S oqh && adduser -S oqh -G oqh
+    addgroup -S oqh && adduser -S oqh -G oqh && \
+    chown -R oqh:oqh /run/nginx /var/lib/nginx /var/log/nginx
 
 WORKDIR /app
 
@@ -59,6 +60,8 @@ COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 # Copy entrypoint
 COPY docker/entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh && chown -R oqh:oqh /app
+
+USER oqh
 
 EXPOSE 9000
 

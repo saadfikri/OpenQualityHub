@@ -210,3 +210,5 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=openqualityhub
           cache-to: type=gha,mode=max,scope=openqualityhub
+          sbom: true
+          provenance: mode=max
