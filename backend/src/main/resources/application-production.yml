@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 600000
+
+  jpa:
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: false
+        generate_statistics: false
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-expiration: 900000    # 15 minutes
+    refresh-token-expiration: 86400000 # 24 hours
+  cors:
+    allowed-origins: ${CORS_ORIGINS:https://openqualityhub.org,https://demo.openqualityhub.org}
+  anthropic:
+    api-key: ${ANTHROPIC_API_KEY:}
+
+logging:
+  level:
+    root: WARN
+    com.openqualityhub: INFO
+    org.springframework.security: WARN
+    org.hibernate: WARN

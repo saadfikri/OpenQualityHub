@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Sample Test Suite" tests="8" failures="2" errors="0" skipped="1" time="12.456">
+  <testsuite name="com.example.UserServiceTest" tests="4" failures="1" errors="0" skipped="0" time="5.234">
+    <testcase classname="com.example.UserServiceTest" name="shouldCreateUser" time="1.234"/>
+    <testcase classname="com.example.UserServiceTest" name="shouldFindUserByEmail" time="0.567"/>
+    <testcase classname="com.example.UserServiceTest" name="shouldUpdateUserProfile" time="2.100"/>
+    <testcase classname="com.example.UserServiceTest" name="shouldHandleDuplicateEmail" time="1.333">
+      <failure message="Expected status 409 but got 500" type="AssertionError">
+        org.opentest4j.AssertionFailedError: Expected status 409 but got 500
+          at com.example.UserServiceTest.shouldHandleDuplicateEmail(UserServiceTest.java:45)
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="com.example.PaymentServiceTest" tests="4" failures="1" errors="0" skipped="1" time="7.222">
+    <testcase classname="com.example.PaymentServiceTest" name="shouldProcessPayment" time="2.456"/>
+    <testcase classname="com.example.PaymentServiceTest" name="shouldRefundPayment" time="1.890"/>
+    <testcase classname="com.example.PaymentServiceTest" name="shouldHandleTimeout" time="2.876">
+      <failure message="Transaction timed out after 3000ms" type="TimeoutException">
+        java.util.concurrent.TimeoutException: Transaction timed out after 3000ms
+          at com.example.PaymentServiceTest.shouldHandleTimeout(PaymentServiceTest.java:78)
+      </failure>
+    </testcase>
+    <testcase classname="com.example.PaymentServiceTest" name="shouldValidateCurrency" time="0.000">
+      <skipped message="Currency validation not yet implemented"/>
+    </testcase>
+  </testsuite>
+</testsuites>

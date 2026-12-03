@@ -1,0 +1,53 @@
+# =============================================================
+# Open Quality Hub - Production Compose (pre-built images)
+# =============================================================
+# Usage:
+#   cp .env.example .env    # Edit JWT_SECRET + DB password
+#   docker compose -f docker-compose.prod.yml up -d
+#
+# Images are pulled from GitHub Container Registry (no build needed).
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: oqh-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-openqualityhub}
+      POSTGRES_USER: ${DATABASE_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  openqualityhub:
+    image: ghcr.io/saadfikri/openqualityhub:${OQH_VERSION:-latest}
+    container_name: oqh-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${DATABASE_NAME:-openqualityhub}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-postgres}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required. Generate with: openssl rand -base64 48}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-production}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "${OQH_PORT:-9000}:9000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9000/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+
+volumes:
+  postgres_data:

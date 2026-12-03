@@ -1,0 +1,31 @@
+Open Quality Hub
+Copyright 2026 Saad Fikri
+
+This product is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+You may obtain a copy of the License at: https://www.gnu.org/licenses/agpl-3.0.html
+
+This software uses the following open-source components:
+
+Backend:
+- Spring Boot 3.2.5 (Apache License 2.0)
+- PostgreSQL JDBC Driver (BSD 2-Clause)
+- MapStruct 1.5.5 (Apache License 2.0)
+- Lombok (MIT License)
+- JJWT 0.12.5 (Apache License 2.0)
+- Caffeine Cache (Apache License 2.0)
+- Flyway (Apache License 2.0)
+- Datafaker 2.1.0 (Apache License 2.0)
+- SpringDoc OpenAPI (Apache License 2.0)
+
+Frontend:
+- React 19 (MIT License)
+- TypeScript (Apache License 2.0)
+- Vite 8 (MIT License)
+- Tailwind CSS v4 (MIT License)
+- Recharts (MIT License)
+- Axios (MIT License)
+- React Router (MIT License)
+- TanStack Query (MIT License)
+- Lucide Icons (ISC License)
+
+For commercial licensing inquiries, contact: contact@openqualityhub.org

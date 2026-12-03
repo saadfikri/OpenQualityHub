@@ -17,7 +17,7 @@ One command center for test intelligence, release confidence, and cross-team QA 
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791.svg)](https://www.postgresql.org/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[Website](https://openqualityhub.org) · [Getting Started](#-getting-started) · [API Docs](#-api-reference) · [Contributing](CONTRIBUTING.md)
+[Website](https://openqualityhub.org) · [Live Demo](https://demo.openqualityhub.org) · [Getting Started](#-getting-started) · [API Docs](#-api-reference) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -54,7 +54,7 @@ Open Quality Hub brings the entire quality lifecycle into one platform:
 | **CI/CD Integrations** | Webhook ingestion with HMAC validation, GitHub/GitLab/Jenkins/Jira connectors, Maestro Cloud webhooks |
 | **Documentation** | Asset health scoring, review workflows, staleness detection |
 | **Test Data** | Synthetic generation with Datafaker — random, boundary, edge case, localization strategies |
-| **Security** | JWT auth (access + refresh tokens), 5 system roles, 39+ permissions, rate limiting, audit trail, SSE notifications |
+| **Security** | JWT auth (access + refresh tokens), 5 system roles, 44 permissions, rate limiting, audit trail, SSE notifications |
 
 ## Architecture
 
@@ -88,7 +88,7 @@ Open Quality Hub brings the entire quality lifecycle into one platform:
 | **Database** | PostgreSQL 17 · JSONB columns · Full-text search (GIN) · Partial indexes · Flyway migrations |
 | **AI** | Anthropic Claude API · Async analysis pipeline · Graceful degradation · Human feedback loop |
 | **Testing** | JUnit 5 · Mockito (563 unit tests) · Playwright (52 E2E tests) · JaCoCo coverage |
-| **DevOps** | Docker · GitHub Actions (CI/CD) · Multi-stage builds |
+| **DevOps** | Docker (all-in-one image) · GitHub Actions (CI/CD) · Multi-arch builds (amd64/arm64) · GHCR + Docker Hub |
 
 ## Getting Started
 
@@ -101,10 +101,26 @@ Open Quality Hub brings the entire quality lifecycle into one platform:
 ### Docker (recommended)
 
 ```bash
+# Single all-in-one image — just add PostgreSQL
+docker run -d --name openqualityhub -p 9000:9000 \
+  -e DATABASE_URL=jdbc:postgresql://host.docker.internal:5432/openqualityhub \
+  -e DATABASE_USERNAME=postgres \
+  -e DATABASE_PASSWORD=secret \
+  -e JWT_SECRET=$(openssl rand -base64 48) \
+  openqualityhub/openqualityhub
+```
+
+Or with Docker Compose (includes PostgreSQL):
+
+```bash
 git clone https://github.com/saadfikri/OpenQualityHub.git
 cd OpenQualityHub
-docker-compose up -d
+cp .env.example .env
+# Edit .env — set JWT_SECRET (required): openssl rand -base64 48
+docker compose -f docker-compose.prod.yml up -d
 ```
+
+Open **http://localhost:9000** — Swagger at **http://localhost:9000/swagger-ui/**
 
 ### Manual Setup
 
@@ -125,9 +141,14 @@ The app runs at **http://localhost:5173** — API at **http://localhost:8080**.
 
 ### Demo Account
 
+Try it instantly at **[demo.openqualityhub.org](https://demo.openqualityhub.org)** or locally:
+
 | Email | Password | Role |
 |-------|----------|------|
 | `sarah.chen@demo.oqh` | `Demo123!` | Admin (full access) |
+| `marcus.johnson@demo.oqh` | `Demo123!` | QA Manager |
+| `elena.rodriguez@demo.oqh` | `Demo123!` | QA Engineer |
+| `priya.patel@demo.oqh` | `Demo123!` | Developer |
 
 ### Import Your First Test Results
 
@@ -178,19 +199,13 @@ cd backend && mvn test jacoco:report
 
 ## Roadmap
 
-- [x] Multi-framework test import (JUnit, Playwright, Cypress, TestNG, WebdriverIO)
-- [x] Maestro mobile testing integration (device matrix, flow analytics, webhooks)
-- [x] AI-powered failure analysis (Claude)
-- [x] Release confidence scoring with quality gates
-- [x] Performance optimization (Caffeine cache, streaming exports, aggregated queries)
-- [ ] GitHub Actions integration (parser + webhook processor)
-- [ ] Jenkins pipeline integration
-- [ ] Email notifications (SMTP)
-- [ ] LDAP/SSO authentication
-- [ ] Test case management module
-- [ ] Grafana/Prometheus metrics export
-- [ ] Multi-language support (i18n)
-- [ ] Public API with API key authentication
+See the full [ROADMAP.md](ROADMAP.md) for detailed plans.
+
+**Current (v0.2.0):** Multi-framework test import, flaky test detection, AI failure analysis, release quality gates, Maestro mobile testing, QA service catalog, capacity planning.
+
+**Next (v0.3.0):** Test analytics timeline, email/Slack/Teams notifications, scheduled PDF reports, custom dashboard widgets.
+
+**Planned (v0.4.0):** LDAP/SAML/OIDC SSO, Jira bidirectional sync, public API with API keys, GraphQL API.
 
 ## Contributing
 
@@ -198,7 +213,7 @@ We welcome contributions — see our [Contributing Guide](CONTRIBUTING.md) for s
 
 ## Security
 
-If you discover a security vulnerability, please report it responsibly by emailing **ss.fikri@gmail.com** instead of opening a public issue.
+If you discover a security vulnerability, please report it responsibly by emailing **contact@openqualityhub.org** instead of opening a public issue.
 
 ## License
 
