@@ -15,9 +15,17 @@ public class CacheConfig {
 
     @Bean
     public CacheManager cacheManager() {
-        CaffeineCacheManager manager = new CaffeineCacheManager("dashboard", "userDetails");
+        CaffeineCacheManager manager = new CaffeineCacheManager(
+            "dashboard",
+            "userDetails",
+            "analytics-timeline",
+            "analytics-flaky-trends",
+            "analytics-duration-regressions",
+            "analytics-env-comparison",
+            "dashboard-widgets"
+        );
         manager.setCaffeine(Caffeine.newBuilder()
-            .maximumSize(500)
+            .maximumSize(1000)
             .expireAfterWrite(5, TimeUnit.MINUTES)
             .recordStats());
         return manager;
