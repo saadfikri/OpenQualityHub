@@ -17,6 +17,9 @@ public interface TestExecutionRepository extends JpaRepository<TestExecution, UU
 
     Page<TestExecution> findByTestIdentityIdOrderByExecutedAtDesc(UUID testIdentityId, Pageable pageable);
 
+    Page<TestExecution> findByTestIdentityIdAndExecutedAtAfterOrderByExecutedAtDesc(
+        UUID testIdentityId, Instant since, Pageable pageable);
+
     List<TestExecution> findByTestIdentityIdAndExecutedAtAfterOrderByExecutedAtDesc(
         UUID testIdentityId, Instant since);
 

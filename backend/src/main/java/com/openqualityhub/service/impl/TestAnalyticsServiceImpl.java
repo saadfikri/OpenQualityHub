@@ -44,8 +44,9 @@ public class TestAnalyticsServiceImpl implements TestAnalyticsService {
         if (!testIdentityRepository.existsById(testIdentityId)) {
             throw new ResourceNotFoundException("TestIdentity", testIdentityId);
         }
+        Instant since = Instant.now().minus(days, ChronoUnit.DAYS);
         return testExecutionRepository
-                .findByTestIdentityIdOrderByExecutedAtDesc(testIdentityId, pageable)
+                .findByTestIdentityIdAndExecutedAtAfterOrderByExecutedAtDesc(testIdentityId, since, pageable)
                 .map(te -> TestExecutionTimelineItem.builder()
                         .id(te.getId())
                         .status(te.getStatus())

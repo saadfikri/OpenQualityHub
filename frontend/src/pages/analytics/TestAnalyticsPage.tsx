@@ -31,18 +31,20 @@ export function TestAnalyticsPage() {
     queryKey: ['analytics', 'pass-rate', projectId, days],
     queryFn: () =>
       analyticsApi.getPassRateTrend({
-        ...(projectId && { projectId }),
+        projectId,
         days: String(days),
       }),
+    enabled: !!projectId,
   });
 
   const { data: flakyTrend } = useQuery({
     queryKey: ['analytics', 'flaky-trend', projectId, days],
     queryFn: () =>
       analyticsApi.getFlakyTrend({
-        ...(projectId && { projectId }),
+        projectId,
         days: String(days),
       }),
+    enabled: !!projectId,
   });
 
   const { data: envComparison } = useQuery({
@@ -59,10 +61,11 @@ export function TestAnalyticsPage() {
     queryKey: ['analytics', 'regressions', projectId, days],
     queryFn: () =>
       analyticsApi.getRegressions({
-        ...(projectId && { projectId }),
+        projectId,
         days: String(days),
         status: 'OPEN',
       }),
+    enabled: !!projectId,
   });
 
   const avgPassRate =
