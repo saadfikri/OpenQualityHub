@@ -11,6 +11,7 @@ const navigation = [
   { name: 'Maestro', href: '/maestro', icon: Smartphone },
   { name: 'Defects', href: '/defects', icon: Bug },
   { name: 'Flaky Tests', href: '/flaky-tests', icon: AlertTriangle },
+  { name: 'Test Analytics', href: '/analytics', icon: BarChart3 },
   { name: 'Test Data', href: '/test-data', icon: Database },
   { name: 'QA Requests', href: '/qa-requests', icon: ClipboardList },
   { name: 'QA Dashboard', href: '/qa-dashboard', icon: BarChart3 },

@@ -29,6 +29,8 @@ import { DefectsPage } from '@/pages/defects/DefectsPage';
 import { DefectDetailPage } from '@/pages/defects/DefectDetailPage';
 import { FlakyTestsPage } from '@/pages/flaky-tests/FlakyTestsPage';
 import { FlakyTestDetailPage } from '@/pages/flaky-tests/FlakyTestDetailPage';
+import { TestAnalyticsPage } from '@/pages/analytics/TestAnalyticsPage';
+import { TestHistoryPage } from '@/pages/analytics/TestHistoryPage';
 import { CapacityPage } from '@/pages/capacity/CapacityPage';
 import { SlaPage } from '@/pages/sla/SlaPage';
 import { QaServiceCatalogPage } from '@/pages/qa-services/QaServiceCatalogPage';
@@ -78,6 +80,8 @@ function App() {
               <Route path="/defects/:id" element={<DefectDetailPage />} />
               <Route path="/flaky-tests" element={<FlakyTestsPage />} />
               <Route path="/flaky-tests/:id" element={<FlakyTestDetailPage />} />
+              <Route path="/analytics" element={<TestAnalyticsPage />} />
+              <Route path="/analytics/history/:testIdentityId" element={<TestHistoryPage />} />
               <Route path="/capacity" element={<CapacityPage />} />
               <Route path="/sla" element={<SlaPage />} />
               <Route path="/qa-services" element={<QaServiceCatalogPage />} />
