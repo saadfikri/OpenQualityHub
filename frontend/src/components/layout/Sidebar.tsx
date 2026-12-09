@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, FolderKanban, TestTube2, Database, ClipboardList, BarChart3, FileText, Rocket, Plug, GitBranch, ScrollText, Settings, LogOut, Smartphone, Bug, AlertTriangle, Gauge, Shield, BookOpen } from 'lucide-react';
+import { LayoutDashboard, Users, FolderKanban, TestTube2, Database, ClipboardList, BarChart3, FileText, Rocket, Plug, GitBranch, ScrollText, Settings, LogOut, Smartphone, Bug, AlertTriangle, Gauge, Shield, BookOpen, Bell, BellRing } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 
@@ -26,6 +26,12 @@ const navigation = [
   { name: 'Users', href: '/settings/users', icon: Settings },
 ];
 
+const notificationsNav = [
+  { name: 'Notification Channels', href: '/settings/notifications', icon: Bell },
+  { name: 'Alert Rules', href: '/settings/alerts', icon: BellRing },
+  { name: 'Scheduled Reports', href: '/settings/reports', icon: FileText },
+];
+
 export function Sidebar() {
   const { auth, logout } = useAuth();
 
@@ -36,12 +42,39 @@ export function Sidebar() {
         <h1 className="sr-only">Open Quality Hub</h1>
         <p className="text-[11px] text-[var(--oqh-text-muted)] mt-0.5 pl-0.5">Quality Engineering Platform</p>
       </div>
-      <nav className="px-3 py-4 space-y-0.5 flex-1" aria-label="Main navigation">
+      <nav className="px-3 py-4 space-y-0.5 flex-1 overflow-y-auto" aria-label="Main navigation">
         {navigation.map((item) => (
           <NavLink
             key={item.name}
             to={item.href}
             end={item.href === '/'}
+            className={({ isActive }) =>
+              cn(
+                'flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-[13px] font-medium transition-colors',
+                isActive
+                  ? 'bg-[var(--oqh-active-bg)] text-[#105EC7] font-bold'
+                  : 'text-[#48586E] hover:bg-gray-50 hover:text-[var(--oqh-text)]'
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <item.icon className={cn('h-[19px] w-[19px]', isActive ? 'text-[var(--oqh-blue)]' : 'text-[#64758A]')} aria-hidden="true" />
+                {item.name}
+              </>
+            )}
+          </NavLink>
+        ))}
+        {/* Notifications section */}
+        <div className="pt-3 pb-1">
+          <p className="px-3 text-[10px] font-semibold text-[var(--oqh-text-muted)] uppercase tracking-widest">
+            Notifications
+          </p>
+        </div>
+        {notificationsNav.map((item) => (
+          <NavLink
+            key={item.name}
+            to={item.href}
             className={({ isActive }) =>
               cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-[13px] font-medium transition-colors',

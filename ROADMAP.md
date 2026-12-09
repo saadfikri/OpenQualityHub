@@ -22,13 +22,13 @@ This roadmap outlines the planned evolution of Open Quality Hub. Priorities are 
 
 ---
 
-## January 2027 — Test Analytics & History
+## January 2027 — Test Analytics & History ✓
 
-- [ ] Test execution history timeline per test identity
-- [ ] Flaky test trend charts (flaky rate over time)
-- [ ] Test duration regression detection
-- [ ] Environment-specific pass rate comparison
-- [ ] Custom dashboard widgets (drag & drop)
+- [x] Test execution history timeline per test identity
+- [x] Flaky test trend charts (flaky rate over time)
+- [x] Test duration regression detection
+- [x] Environment-specific pass rate comparison
+- [x] Custom dashboard widgets (drag & drop)
 
 ## February 2027 — Notifications & Reporting
 

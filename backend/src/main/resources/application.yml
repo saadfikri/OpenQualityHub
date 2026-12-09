@@ -33,6 +33,20 @@ spring:
     baseline-on-migrate: true
     validate-on-migrate: true
 
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+    test-connection: false
+
   jackson:
     default-property-inclusion: non_null
     serialization:
@@ -56,6 +70,11 @@ app:
   registration-enabled: ${REGISTRATION_ENABLED:true}
   rate-limit:
     auth-requests-per-minute: ${RATE_LIMIT_AUTH_RPM:20}
+  notifications:
+    from-email: ${NOTIFICATION_FROM_EMAIL:noreply@openqualityhub.org}
+    from-name: "Open Quality Hub"
+    alert-evaluation-cron: "0 */15 * * * *"
+    report-scheduler-cron: "0 0 * * * *"
 
 springdoc:
   api-docs:
