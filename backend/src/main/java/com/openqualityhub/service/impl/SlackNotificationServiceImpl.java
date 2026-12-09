@@ -8,8 +8,6 @@ import com.openqualityhub.repository.NotificationChannelRepository;
 import com.openqualityhub.service.SlackNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -33,7 +31,6 @@ public class SlackNotificationServiceImpl implements SlackNotificationService {
 
     @Override
     @Async("notificationExecutor")
-    @Retryable(maxAttempts = 3, backoff = @Backoff(delay = 2000, multiplier = 2.0))
     public void sendSlackMessage(String webhookUrl, String title, String message, String color) {
         // SSRF guard
         if (webhookUrl == null || !webhookUrl.startsWith(SLACK_WEBHOOK_PREFIX)) {

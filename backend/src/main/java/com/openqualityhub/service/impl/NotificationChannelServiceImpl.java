@@ -45,8 +45,8 @@ public class NotificationChannelServiceImpl implements NotificationChannelServic
         User user = userRepository.findByIdAndDeletedFalse(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", userId));
 
-        validateWebhookUrl(request.getChannelType(), request.getSlackWebhookUrl());
-        validateWebhookUrl(request.getChannelType(), request.getTeamsWebhookUrl());
+        validateWebhookUrl("SLACK", request.getSlackWebhookUrl());
+        validateWebhookUrl("TEAMS", request.getTeamsWebhookUrl());
 
         NotificationChannel channel = NotificationChannel.builder()
                 .user(user)
@@ -139,7 +139,7 @@ public class NotificationChannelServiceImpl implements NotificationChannelServic
         if (url == null || url.isBlank()) return;
         boolean valid = switch (channelType.toUpperCase()) {
             case "SLACK" -> url.startsWith("https://hooks.slack.com/");
-            case "TEAMS" -> url.startsWith("https://outlook.webhook.office.com/") || url.startsWith("https://prod-");
+            case "TEAMS" -> url.startsWith("https://outlook.webhook.office.com/");
             default -> true;
         };
         if (!valid) {

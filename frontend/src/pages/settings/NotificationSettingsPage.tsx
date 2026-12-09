@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bell, Mail, MessageSquare, Layers } from 'lucide-react';
 import { notificationChannelsApi } from '@/api/notification-settings';
@@ -78,9 +78,22 @@ function ChannelCard({
   const [errorMsg, setErrorMsg] = useState('');
   const [testMsg, setTestMsg] = useState('');
 
+  // Keep enabled/selectedEvents in sync when server data arrives after mount.
+  useEffect(() => {
+    if (existing) {
+      setEnabled(existing.enabled);
+      setSelectedEvents(existing.eventTypes ?? ALL_EVENT_TYPES);
+    }
+  }, [existing?.id]);
+
+  // Avoid timer leaks: cancel pending clearance when the component unmounts.
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
+
   const showMessage = (setter: (m: string) => void, msg: string) => {
     setter(msg);
-    setTimeout(() => setter(''), 4000);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setter(''), 4000);
   };
 
   const saveMutation = useMutation({
@@ -115,7 +128,10 @@ function ChannelCard({
   });
 
   const testMutation = useMutation({
-    mutationFn: () => notificationChannelsApi.test(existing!.id),
+    mutationFn: () => {
+      if (!existing) return Promise.reject(new Error('Channel not saved yet'));
+      return notificationChannelsApi.test(existing.id);
+    },
     onSuccess: () => {
       showMessage(setTestMsg, 'Test notification sent successfully.');
     },
@@ -273,6 +289,7 @@ export function NotificationSettingsPage() {
       {/* Channel cards — 3-col on large, 1-col on small */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <ChannelCard
+          key={emailChannel?.id ?? 'email-new'}
           channelType="EMAIL"
           existing={emailChannel}
           iconBg="bg-blue-50"
@@ -285,6 +302,7 @@ export function NotificationSettingsPage() {
           maskedValue={emailChannel?.emailAddress ?? null}
         />
         <ChannelCard
+          key={slackChannel?.id ?? 'slack-new'}
           channelType="SLACK"
           existing={slackChannel}
           iconBg="bg-green-50"
@@ -297,6 +315,7 @@ export function NotificationSettingsPage() {
           maskedValue={slackChannel?.slackWebhookUrl ?? null}
         />
         <ChannelCard
+          key={teamsChannel?.id ?? 'teams-new'}
           channelType="TEAMS"
           existing={teamsChannel}
           iconBg="bg-purple-50"

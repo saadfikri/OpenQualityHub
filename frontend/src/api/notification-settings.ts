@@ -72,7 +72,7 @@ export const scheduledReportsApi = {
   getExecutions: () =>
     api.get<Page<ReportExecution>>('/scheduled-reports/executions').then(r => r.data),
   downloadReport: (executionId: string) =>
-    api.get(`/scheduled-reports/executions/${executionId}/download`, {
+    api.get<Blob>(`/scheduled-reports/executions/${executionId}/download`, {
       responseType: 'blob',
-    }),
+    }).then(r => r.data),
 };

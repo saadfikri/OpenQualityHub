@@ -8,8 +8,6 @@ import com.openqualityhub.repository.NotificationChannelRepository;
 import com.openqualityhub.service.TeamsNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -27,18 +25,15 @@ public class TeamsNotificationServiceImpl implements TeamsNotificationService {
     private final RestTemplate restTemplate;
     private final NotificationChannelRepository channelRepository;
 
-    // SSRF protection: only allow Teams webhook URLs
-    private static final String TEAMS_WEBHOOK_PREFIX_1 = "https://outlook.webhook.office.com/";
-    private static final String TEAMS_WEBHOOK_PREFIX_2 = "https://prod-";
+    // SSRF protection: only allow official Teams webhook URLs
+    private static final String TEAMS_WEBHOOK_PREFIX = "https://outlook.webhook.office.com/";
 
     @Override
     @Async("notificationExecutor")
-    @Retryable(maxAttempts = 3, backoff = @Backoff(delay = 2000, multiplier = 2.0))
     public void sendTeamsMessage(String webhookUrl, String title, String message, String themeColor) {
         // SSRF guard
-        if (webhookUrl == null ||
-                (!webhookUrl.startsWith(TEAMS_WEBHOOK_PREFIX_1) && !webhookUrl.startsWith(TEAMS_WEBHOOK_PREFIX_2))) {
-            log.warn("Refused Teams webhook URL that does not match allowed prefixes");
+        if (webhookUrl == null || !webhookUrl.startsWith(TEAMS_WEBHOOK_PREFIX)) {
+            log.warn("Refused Teams webhook URL that does not match allowed prefix");
             return;
         }
 

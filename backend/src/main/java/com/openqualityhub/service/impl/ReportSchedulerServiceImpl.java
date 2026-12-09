@@ -13,7 +13,6 @@ import com.openqualityhub.service.ReportSchedulerService;
 import com.openqualityhub.service.SlackNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,9 +64,7 @@ public class ReportSchedulerServiceImpl implements ReportSchedulerService {
     // Private
     // -------------------------------------------------------------------------
 
-    @Async("reportExecutor")
-    @Transactional
-    protected ReportExecution runReport(ScheduledReport sr) {
+    private ReportExecution runReport(ScheduledReport sr) {
         ReportExecution execution = ReportExecution.builder()
                 .scheduledReport(sr)
                 .user(sr.getUser())

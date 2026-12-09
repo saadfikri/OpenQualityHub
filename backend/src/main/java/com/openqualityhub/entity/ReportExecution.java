@@ -42,8 +42,7 @@ public class ReportExecution extends BaseEntity {
     @Column(name = "error_message", columnDefinition = "TEXT")
     private String errorMessage;
 
-    @Lob
-    @Column(name = "report_data")
+    @Column(name = "report_data", columnDefinition = "bytea")
     private byte[] reportData;
 
     @Column(name = "generated_at")

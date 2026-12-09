@@ -502,7 +502,7 @@ export function AlertRulesPage() {
       </div>
 
       {/* New/Edit modal */}
-      {modalOpen && <RuleModal editing={editingRule} onClose={closeModal} />}
+      {modalOpen && <RuleModal key={editingRule?.id ?? 'new'} editing={editingRule} onClose={closeModal} />}
 
       {/* Delete confirm modal */}
       {deleteConfirm && (

@@ -14,6 +14,8 @@ import com.openqualityhub.service.SlackNotificationService;
 import com.openqualityhub.service.TeamsNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -45,22 +47,28 @@ public class AlertEvaluationServiceImpl implements AlertEvaluationService {
     private final SlackNotificationService slackNotificationService;
     private final TeamsNotificationService teamsNotificationService;
 
+    // Self-reference through the Spring proxy so @Transactional is honoured on evaluateRule().
+    @Autowired @Lazy
+    private AlertEvaluationServiceImpl self;
+
     @Override
     @Async("notificationExecutor")
     public void evaluateProjectAlerts(UUID projectId) {
         List<AlertRule> rules = alertRuleRepository.findByProjectIdAndEnabledTrueAndDeletedFalse(projectId);
         for (AlertRule rule : rules) {
-            evaluateRule(rule);
+            self.evaluateRule(rule);
         }
     }
 
     @Override
     @Scheduled(cron = "${app.notifications.alert-evaluation-cron:0 */15 * * * *}")
-    @Transactional(readOnly = true)
     public void evaluateAllProjects() {
-        log.debug("Running scheduled alert evaluation");
-        // Event-driven evaluation happens via evaluateProjectAlerts.
-        // This scheduled hook handles rules not recently triggered by events.
+        List<UUID> projectIds = alertRuleRepository.findDistinctProjectIdsWithEnabledRules();
+        if (projectIds.isEmpty()) return;
+        log.debug("Scheduled alert evaluation: checking {} project(s)", projectIds.size());
+        for (UUID projectId : projectIds) {
+            evaluateProjectAlerts(projectId);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -68,7 +76,7 @@ public class AlertEvaluationServiceImpl implements AlertEvaluationService {
     // -------------------------------------------------------------------------
 
     @Transactional
-    protected void evaluateRule(AlertRule rule) {
+    public void evaluateRule(AlertRule rule) {
         // Check cooldown
         if (rule.getLastTriggeredAt() != null) {
             Instant cooldownEnd = rule.getLastTriggeredAt().plus(rule.getCooldownMinutes(), ChronoUnit.MINUTES);
@@ -107,15 +115,15 @@ public class AlertEvaluationServiceImpl implements AlertEvaluationService {
                 switch (channelType) {
                     case "EMAIL" -> {
                         emailNotificationService.sendAlertEmail(rule.getUser(), rule, actualValue);
-                        channelStatuses.add(Map.of("channel", "EMAIL", "status", "SENT"));
+                        channelStatuses.add(Map.of("channel", "EMAIL", "status", "QUEUED"));
                     }
                     case "SLACK" -> {
                         slackNotificationService.sendAlertToSlack(rule.getUser(), rule, actualValue);
-                        channelStatuses.add(Map.of("channel", "SLACK", "status", "SENT"));
+                        channelStatuses.add(Map.of("channel", "SLACK", "status", "QUEUED"));
                     }
                     case "TEAMS" -> {
                         teamsNotificationService.sendAlertToTeams(rule.getUser(), rule, actualValue);
-                        channelStatuses.add(Map.of("channel", "TEAMS", "status", "SENT"));
+                        channelStatuses.add(Map.of("channel", "TEAMS", "status", "QUEUED"));
                     }
                     default -> log.warn("Unknown channel type: {}", channelType);
                 }

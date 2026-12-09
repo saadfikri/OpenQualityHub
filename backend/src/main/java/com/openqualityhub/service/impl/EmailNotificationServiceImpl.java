@@ -10,11 +10,10 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
@@ -29,7 +28,10 @@ import java.util.List;
 @Slf4j
 public class EmailNotificationServiceImpl implements EmailNotificationService {
 
-    private final JavaMailSender mailSender;
+    // Optional: application starts normally even when SMTP is not configured.
+    @Autowired(required = false)
+    private JavaMailSender mailSender;
+
     private final TemplateEngine templateEngine;
     private final NotificationChannelRepository channelRepository;
 
@@ -41,8 +43,8 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
 
     @Override
     @Async("notificationExecutor")
-    @Retryable(maxAttempts = 3, backoff = @Backoff(delay = 2000, multiplier = 2.0))
     public void sendAlertEmail(User user, AlertRule rule, BigDecimal actualValue) {
+        if (mailSender == null) { log.warn("SMTP not configured — skipping alert email"); return; }
         List<NotificationChannel> channels = channelRepository
                 .findByUserIdAndChannelTypeAndEnabledTrueAndDeletedFalse(user.getId(), "EMAIL");
 
@@ -78,8 +80,8 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
 
     @Override
     @Async("notificationExecutor")
-    @Retryable(maxAttempts = 3, backoff = @Backoff(delay = 2000, multiplier = 2.0))
     public void sendReportEmail(User user, ReportExecution execution) {
+        if (mailSender == null) { log.warn("SMTP not configured — skipping report email"); return; }
         List<NotificationChannel> channels = channelRepository
                 .findByUserIdAndChannelTypeAndEnabledTrueAndDeletedFalse(user.getId(), "EMAIL");
 
@@ -120,8 +122,8 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
 
     @Override
     @Async("notificationExecutor")
-    @Retryable(maxAttempts = 3, backoff = @Backoff(delay = 2000, multiplier = 2.0))
     public void sendTestRunSummaryEmail(User user, String projectName, int passed, int failed, int skipped, String testRunName) {
+        if (mailSender == null) { log.warn("SMTP not configured — skipping test run summary email"); return; }
         List<NotificationChannel> channels = channelRepository
                 .findByUserIdAndChannelTypeAndEnabledTrueAndDeletedFalse(user.getId(), "EMAIL");
 
