@@ -102,7 +102,7 @@ function ReportCard({ report, executions }: ReportCardProps) {
     onSuccess: (response, executionId) => {
       const execution = executions.find(e => e.id === executionId);
       const fileName = execution?.fileName ?? `report-${executionId}.${report.format.toLowerCase()}`;
-      downloadBlob(response.data as Blob, fileName);
+      downloadBlob(response, fileName);
     },
     onError: () => showMessage(setErrorMsg, 'Failed to download report.'),
   });
