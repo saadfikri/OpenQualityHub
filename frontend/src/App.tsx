@@ -34,6 +34,9 @@ import { TestHistoryPage } from '@/pages/analytics/TestHistoryPage';
 import { CapacityPage } from '@/pages/capacity/CapacityPage';
 import { SlaPage } from '@/pages/sla/SlaPage';
 import { QaServiceCatalogPage } from '@/pages/qa-services/QaServiceCatalogPage';
+import { NotificationSettingsPage } from '@/pages/settings/NotificationSettingsPage';
+import { AlertRulesPage } from '@/pages/settings/AlertRulesPage';
+import { ScheduledReportsPage } from '@/pages/settings/ScheduledReportsPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { ReactNode } from 'react';
@@ -97,6 +100,9 @@ function App() {
               <Route path="/contributors" element={<ContributorsPage />} />
               <Route path="/contributors/:id" element={<ContributorDetailPage />} />
               <Route path="/settings/users" element={<UsersPage />} />
+              <Route path="/settings/notifications" element={<NotificationSettingsPage />} />
+              <Route path="/settings/alerts" element={<AlertRulesPage />} />
+              <Route path="/settings/reports" element={<ScheduledReportsPage />} />
               <Route path="/test-data" element={<TestDataPage />} />
               <Route path="/test-data/:id" element={<TestDataDetailPage />} />
               <Route path="/audit" element={<AuditTrailPage />} />

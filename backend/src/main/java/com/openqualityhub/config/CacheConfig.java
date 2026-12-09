@@ -22,7 +22,9 @@ public class CacheConfig {
             "analytics-flaky-trends",
             "analytics-duration-regressions",
             "analytics-env-comparison",
-            "dashboard-widgets"
+            "dashboard-widgets",
+            "notification-channels",
+            "alert-rules"
         );
         manager.setCaffeine(Caffeine.newBuilder()
             .maximumSize(1000)
