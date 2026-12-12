@@ -376,7 +376,7 @@ test.describe('Audit Trail', () => {
 
   test('displays audit events', async ({ page }) => {
     await page.goto('/audit');
-    await expect(page.getByText('Sarah Chen')).toBeVisible();
+    await expect(page.locator('tbody').getByText('Sarah Chen')).toBeVisible();
   });
 
   test('audit page shows event details', async ({ page }) => {
@@ -424,16 +424,25 @@ test.describe('Layout & Sidebar', () => {
     await expect(sidebar.getByRole('link', { name: 'Teams' })).toBeVisible();
     await expect(sidebar.getByRole('link', { name: 'Projects' })).toBeVisible();
     await expect(sidebar.getByRole('link', { name: 'Test Runs' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Maestro' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Defects' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Flaky Tests' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Test Analytics' })).toBeVisible();
     await expect(sidebar.getByRole('link', { name: 'Test Data' })).toBeVisible();
     await expect(sidebar.getByRole('link', { name: 'QA Requests' })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: 'Documentation' })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: 'Releases' })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: 'Integrations' })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: 'Audit Trail' })).toBeVisible();
-    await expect(sidebar.getByRole('link', { name: 'Users' })).toBeVisible();
     await expect(sidebar.getByRole('link', { name: 'QA Services' })).toBeVisible();
     await expect(sidebar.getByRole('link', { name: 'Capacity' })).toBeVisible();
     await expect(sidebar.getByRole('link', { name: 'SLA' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Documentation' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Releases' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Integrations' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Contributors' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Audit Trail' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Users' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Docs' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Notification Channels' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Alert Rules' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Scheduled Reports' })).toBeVisible();
   });
 
   test('sidebar highlights active page', async ({ page }) => {
@@ -475,17 +484,26 @@ test.describe('Navigation Flow', () => {
       { link: 'Teams', url: /\/teams/ },
       { link: 'Projects', url: /\/projects/ },
       { link: 'Test Runs', url: /\/test-runs/ },
+      { link: 'Maestro', url: /\/maestro/ },
+      { link: 'Defects', url: /\/defects/ },
+      { link: 'Flaky Tests', url: /\/flaky-tests/ },
+      { link: 'Test Analytics', url: /\/analytics/ },
       { link: 'Test Data', url: /\/test-data/ },
       { link: 'QA Requests', url: /\/qa-requests/ },
       { link: 'QA Dashboard', url: /\/qa-dashboard/ },
-      { link: 'Documentation', url: /\/documentation/ },
-      { link: 'Releases', url: /\/releases/ },
-      { link: 'Integrations', url: /\/integrations/ },
-      { link: 'Audit Trail', url: /\/audit/ },
-      { link: 'Users', url: /\/settings\/users/ },
       { link: 'QA Services', url: /\/qa-services/ },
       { link: 'Capacity', url: /\/capacity/ },
       { link: 'SLA', url: /\/sla/ },
+      { link: 'Documentation', url: /\/documentation/ },
+      { link: 'Releases', url: /\/releases/ },
+      { link: 'Integrations', url: /\/integrations/ },
+      { link: 'Contributors', url: /\/contributors/ },
+      { link: 'Audit Trail', url: /\/audit/ },
+      { link: 'Users', url: /\/settings\/users/ },
+      { link: 'Docs', url: /\/docs/ },
+      { link: 'Notification Channels', url: /\/settings\/notifications/ },
+      { link: 'Alert Rules', url: /\/settings\/alerts/ },
+      { link: 'Scheduled Reports', url: /\/settings\/reports/ },
     ];
 
     await page.goto('/');
@@ -520,7 +538,13 @@ test.describe('Auth Protection', () => {
 
   test('protected routes redirect to login', async ({ page }) => {
     await mockApiRoutes(page);
-    const protectedRoutes = ['/teams', '/projects', '/test-runs', '/qa-requests', '/documentation', '/releases', '/integrations', '/audit', '/settings/users', '/test-data'];
+    const protectedRoutes = [
+      '/teams', '/projects', '/test-runs', '/maestro', '/defects', '/flaky-tests',
+      '/analytics', '/test-data', '/qa-requests', '/qa-services', '/capacity', '/sla',
+      '/documentation', '/releases', '/integrations', '/contributors',
+      '/audit', '/settings/users', '/settings/notifications', '/settings/alerts',
+      '/settings/reports', '/docs',
+    ];
     for (const route of protectedRoutes) {
       await page.goto(route);
       await expect(page).toHaveURL(/\/login/);

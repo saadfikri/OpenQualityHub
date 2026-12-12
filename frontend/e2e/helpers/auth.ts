@@ -96,6 +96,25 @@ export const MOCK_DASHBOARD_DATA = {
   ],
 };
 
+/** Mock projects list with data (use as override when forms need project selection) */
+export const MOCK_PROJECTS_PAGE_WITH_DATA = {
+  content: [
+    {
+      id: 'p1', name: 'Auth Service', description: 'Authentication API',
+      teamId: 't1', teamName: 'Platform Team',
+      status: 'ACTIVE', testRunCount: 45,
+      createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+    },
+    {
+      id: 'p2', name: 'Payment Service', description: 'Payment processing',
+      teamId: 't1', teamName: 'Platform Team',
+      status: 'ACTIVE', testRunCount: 30,
+      createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+    },
+  ],
+  totalElements: 2, totalPages: 1, size: 20, number: 0, first: true, last: true,
+};
+
 /** Mock teams list response */
 export const MOCK_TEAMS_PAGE = {
   content: [
@@ -694,6 +713,198 @@ export async function mockApiRoutes(page: Page) {
         content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true,
       }),
     });
+  });
+
+  // Notification channels
+  await page.route('**/api/v1/notification-channels/**', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  });
+  await page.route('**/api/v1/notification-channels*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    });
+  });
+
+  // Alert rules — sub-paths (events) before generic
+  await page.route('**/api/v1/alert-rules/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true }),
+    });
+  });
+  await page.route('**/api/v1/alert-rules*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true }),
+    });
+  });
+
+  // Scheduled reports — sub-paths before generic
+  await page.route('**/api/v1/scheduled-reports/**', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  });
+  await page.route('**/api/v1/scheduled-reports*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true }),
+    });
+  });
+
+  // Report executions
+  await page.route('**/api/v1/report-executions*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true }),
+    });
+  });
+
+  // Maestro
+  await page.route('**/api/v1/maestro/**', async (route) => {
+    const url = route.request().url();
+    if (url.includes('/dashboard')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          totalFlows: 0, passedFlows: 0, failedFlows: 0, passRate: 0,
+          platformBreakdown: [], recentRuns: [],
+        }),
+      });
+    } else if (url.includes('/device-matrix')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ devices: [] }),
+      });
+    } else if (url.includes('/flow-analytics')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ flows: [] }),
+      });
+    } else {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true }),
+      });
+    }
+  });
+  await page.route('**/api/v1/maestro*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true }),
+    });
+  });
+
+  // Analytics
+  await page.route('**/api/v1/analytics/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true, dataPoints: [] }),
+    });
+  });
+  await page.route('**/api/v1/analytics*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    });
+  });
+
+  // Dashboard widgets
+  await page.route('**/api/v1/dashboard/widgets*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    });
+  });
+
+  // Contributors
+  await page.route('**/api/v1/contributors*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ content: [], totalElements: 0, totalPages: 0, size: 20, number: 0, first: true, last: true }),
+    });
+  });
+
+  // Sub-path mutations (PUT, DELETE, POST on /:id) — registered last so checked first (LIFO)
+
+  // Projects sub-paths
+  await page.route('**/api/v1/projects/**', async (route) => {
+    if (route.request().method() === 'DELETE') {
+      await route.fulfill({ status: 204 });
+    } else {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({
+          id: 'p1', name: 'Auth Service', description: 'Auth API project',
+          teamId: 't1', teamName: 'Platform Team',
+          status: 'ACTIVE', testRunCount: 5,
+          createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+        }),
+      });
+    }
+  });
+
+  // Teams sub-paths
+  await page.route('**/api/v1/teams/**', async (route) => {
+    if (route.request().method() === 'DELETE') {
+      await route.fulfill({ status: 204 });
+    } else {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({
+          id: 't1', name: 'Platform Team', description: 'Core platform',
+          projectCount: 3, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+        }),
+      });
+    }
+  });
+
+  // Defects sub-paths
+  await page.route('**/api/v1/defects/**', async (route) => {
+    if (route.request().method() === 'DELETE') {
+      await route.fulfill({ status: 204 });
+    } else {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({
+          id: 'd1', title: 'Login fails on Safari', severity: 'HIGH', priority: 1,
+          status: 'OPEN', projectId: 'p1', projectName: 'Auth Service',
+          description: 'Users on Safari 16+ cannot log in.',
+          createdAt: '2026-11-01T10:00:00Z', updatedAt: '2026-11-01T10:00:00Z',
+        }),
+      });
+    }
+  });
+
+  // Users sub-paths: activate, deactivate, assign-role — handle /roles sub-path explicitly
+  await page.route('**/api/v1/users/**', async (route) => {
+    if (route.request().url().includes('/roles')) {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify([
+          { id: 'role-admin', name: 'ADMIN' },
+          { id: 'role-manager', name: 'MANAGER' },
+          { id: 'role-tester', name: 'TESTER' },
+          { id: 'role-viewer', name: 'VIEWER' },
+          { id: 'role-dev', name: 'DEVELOPER' },
+        ]),
+      });
+    } else {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+    }
   });
 
 }
