@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, FolderKanban, TestTube2, Database, ClipboardList, BarChart3, FileText, Rocket, Plug, GitBranch, ScrollText, Settings, LogOut, Smartphone, Bug, AlertTriangle, Gauge, Shield, BookOpen, Bell, BellRing } from 'lucide-react';
+import { LayoutDashboard, Users, FolderKanban, TestTube2, Database, ClipboardList, BarChart3, FileText, Rocket, Plug, GitBranch, ScrollText, Settings, LogOut, Smartphone, Bug, AlertTriangle, Gauge, Shield, BookOpen, Bell, BellRing, LibraryBig } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 
@@ -24,6 +24,7 @@ const navigation = [
   { name: 'Contributors', href: '/contributors', icon: GitBranch },
   { name: 'Audit Trail', href: '/audit', icon: ScrollText },
   { name: 'Users', href: '/settings/users', icon: Settings },
+  { name: 'Docs', href: '/docs', icon: LibraryBig },
 ];
 
 const notificationsNav = [

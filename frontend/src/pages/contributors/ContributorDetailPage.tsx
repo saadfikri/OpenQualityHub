@@ -90,7 +90,7 @@ export function ContributorDetailPage() {
             <img src={c.avatarUrl} alt="" className="h-16 w-16 rounded-full" />
           ) : (
             <div className="h-16 w-16 rounded-full bg-[var(--oqh-active-bg)] flex items-center justify-center text-[var(--oqh-blue)] text-2xl font-bold">
-              {(c.displayName || c.username).charAt(0).toUpperCase()}
+              {(c.displayName || c.username || '?').charAt(0).toUpperCase()}
             </div>
           )}
           <div className="flex-1">

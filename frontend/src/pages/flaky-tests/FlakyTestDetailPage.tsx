@@ -127,15 +127,15 @@ export function FlakyTestDetailPage() {
             <span className="text-xs font-medium text-[var(--oqh-text-muted)] uppercase tracking-wider">Flaky Score</span>
           </div>
           <div className="flex items-center gap-3">
-            <p className="text-2xl font-bold" style={{ color: flakyScoreColor(test.flakyScore) }}>
-              {test.flakyScore.toFixed(1)}
+            <p className="text-2xl font-bold" style={{ color: flakyScoreColor(test.flakyScore ?? 0) }}>
+              {(test.flakyScore ?? 0).toFixed(1)}
             </p>
             <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all"
                 style={{
-                  width: `${Math.min(100, test.flakyScore)}%`,
-                  backgroundColor: flakyScoreColor(test.flakyScore),
+                  width: `${Math.min(100, test.flakyScore ?? 0)}%`,
+                  backgroundColor: flakyScoreColor(test.flakyScore ?? 0),
                 }}
               />
             </div>

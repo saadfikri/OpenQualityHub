@@ -37,6 +37,7 @@ import { QaServiceCatalogPage } from '@/pages/qa-services/QaServiceCatalogPage';
 import { NotificationSettingsPage } from '@/pages/settings/NotificationSettingsPage';
 import { AlertRulesPage } from '@/pages/settings/AlertRulesPage';
 import { ScheduledReportsPage } from '@/pages/settings/ScheduledReportsPage';
+import { DocsPage } from '@/pages/docs/DocsPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { ReactNode } from 'react';
@@ -106,6 +107,7 @@ function App() {
               <Route path="/test-data" element={<TestDataPage />} />
               <Route path="/test-data/:id" element={<TestDataDetailPage />} />
               <Route path="/audit" element={<AuditTrailPage />} />
+              <Route path="/docs" element={<DocsPage />} />
             </Route>
           </Routes>
         </BrowserRouter>

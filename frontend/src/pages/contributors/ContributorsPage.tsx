@@ -96,7 +96,7 @@ export function ContributorsPage() {
                           <img src={c.avatarUrl} alt="" className="h-8 w-8 rounded-full" />
                         ) : (
                           <div className="h-8 w-8 rounded-full bg-[var(--oqh-active-bg)] flex items-center justify-center text-[var(--oqh-blue)] text-sm font-semibold">
-                            {(c.displayName || c.username).charAt(0).toUpperCase()}
+                            {(c.displayName || c.username || '?').charAt(0).toUpperCase()}
                           </div>
                         )}
                         <div>
