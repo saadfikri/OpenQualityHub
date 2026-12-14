@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- **Notifications & Reporting** — Email, Slack, and Microsoft Teams webhook channels with per-channel event type filtering and Send Test verification; configurable alert rules (pass rate, failure rate, flaky score thresholds) with custom cooldowns; scheduled PDF/HTML quality reports (daily/weekly/monthly) with execution history and on-demand Run Now
+- **Test Analytics & History** — Per-test timeline views, flaky trend charts, environment comparison, duration regression detection, and custom dashboard widgets
+- **In-App Documentation** — `/docs` page with searchable feature documentation, section anchors, and dark-mode layout
+- **E2E Test Suite** — Expanded from 52 to 175 Playwright tests covering every screen, all CRUD forms (teams, projects, defects, releases, integrations, users, alert rules, scheduled reports), filters, pagination, and global search
+
+### Changed
+
+- **Testing** — 664 backend unit tests (up from 563), 175 E2E tests (up from 52)
+- **Dependencies** — Bumped recharts, oxlint, Playwright, Vite, @types/react, @tanstack/react-query, jacoco, mapstruct, jjwt to 0.13.0
+
+### Fixed
+
+- Null-safety guards on contributor avatar initials and flaky score display
+- `/docs` route and sidebar link missing from navigation
+- `docs/` gitignore pattern scoped to root to allow `src/pages/docs/`
+- Dependabot patch/minor dependency updates (11 PRs merged)
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
