@@ -1,0 +1,13 @@
+# railway.toml — https://docs.railway.com/reference/config-as-code
+# Requires a PostgreSQL plugin attached to this service.
+# Set JWT_SECRET via: openssl rand -base64 48
+
+[build]
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/"
+healthcheckTimeout = 60
+restartPolicyType = "on-failure"
+restartPolicyMaxRetries = 5

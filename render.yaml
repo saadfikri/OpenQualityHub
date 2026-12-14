@@ -1,0 +1,39 @@
+# render.yaml — Render Blueprint
+# https://render.com/docs/infrastructure-as-code
+#
+# After deploy: update DATABASE_URL to
+# jdbc:postgresql://<db-internal-host>:5432/openqualityhub
+# (shown under your Render database → Internal Database URL)
+
+services:
+  - type: web
+    name: openqualityhub
+    runtime: image
+    image:
+      url: openqualityhub/openqualityhub:latest
+    plan: starter
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        value: ""
+        sync: false
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: openqualityhub-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: openqualityhub-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SPRING_PROFILES_ACTIVE
+        value: production
+      - key: ANTHROPIC_API_KEY
+        value: ""
+        sync: false
+
+databases:
+  - name: openqualityhub-db
+    plan: free
+    postgresMajorVersion: 17
