@@ -2,13 +2,13 @@
 
 <img src="frontend/public/logo.svg" alt="Open Quality Hub" width="280" />
 
-### Quality Engineering & Test Management Platform
+### Quality Gate & Test Reporting Platform
 
-One command center for test intelligence, release confidence, and cross-team QA governance.
+Aggregate CI test results, detect flaky tests, and block releases before they ship.
 
 [![Release](https://img.shields.io/github/v/release/saadfikri/OpenQualityHub?color=blue)](https://github.com/saadfikri/OpenQualityHub/releases)
 [![CI](https://github.com/saadfikri/OpenQualityHub/actions/workflows/ci.yml/badge.svg)](https://github.com/saadfikri/OpenQualityHub/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-563%20passed-success.svg)](https://github.com/saadfikri/OpenQualityHub)
+[![Tests](https://img.shields.io/badge/tests-664%20passed-success.svg)](https://github.com/saadfikri/OpenQualityHub)
 [![E2E](https://img.shields.io/badge/E2E-52%20Playwright-blueviolet.svg)](https://github.com/saadfikri/OpenQualityHub)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 [![Java 21](https://img.shields.io/badge/Java-21-orange.svg)](https://openjdk.org/projects/jdk/21/)
@@ -25,21 +25,22 @@ One command center for test intelligence, release confidence, and cross-team QA 
 
 ## Why Open Quality Hub?
 
-Most QA teams juggle fragmented tools — test results in CI logs, defects in Jira, metrics in spreadsheets, and no single source of truth.
+Your CI runs tests. You get a green checkbox. You deploy.
 
-Open Quality Hub brings the entire quality lifecycle into one platform:
+That checkbox doesn't tell you whether pass rate is trending down over three sprints, which tests flip between pass and fail every other run, why the same assertion keeps failing in staging, or whether this specific build is safe to ship.
 
-- **Centralize** test results from 6 frameworks — JUnit, Playwright, Cypress, TestNG, WebdriverIO, Maestro
-- **Detect** flaky tests with stable fingerprinting and trend analysis
-- **Analyze** failures with AI-powered root cause categorization (Claude)
-- **Track** release readiness with weighted scoring (40/30/30), quality gates, and multi-role sign-off
-- **Monitor** mobile testing with device compatibility matrix and flow analytics
-- **Manage** cross-team QA requests with SLA monitoring and capacity planning
-- **Generate** synthetic test data with 11 field types and 6 strategies
+Open Quality Hub sits between CI and release:
+
+- **Quality gate** — block a release when pass rate falls below your configured threshold, before it reaches production
+- **Flaky test detection** — stable fingerprinting separates genuinely broken tests from noise; trend charts show whether a test is getting worse
+- **AI failure analysis** — Claude categorizes failures into 9 root-cause buckets with confidence scoring, without reading logs manually
+- **Release readiness scoring** — 40/30/30 weighted score (pass rate, defect impact, automation coverage) with multi-role sign-off chain
+- **Maestro mobile testing** — the only platform with a native dashboard for Maestro flows; used by teams at Meta, Amazon, Stripe
+- **Cross-team QA governance** — service catalog, 8-state request lifecycle, SLA monitoring, capacity planning
 
 <div align="center">
-<img src="docs/screenshots/dashboard.png" alt="Quality Command Center" width="800" />
-<p><em>Quality Command Center — real-time metrics across all projects</em></p>
+<img src="docs/screenshots/dashboard.png" alt="Quality Gate Dashboard" width="800" />
+<p><em>Quality gate dashboard — pass rate trends, flaky test detection, release readiness across all projects</em></p>
 </div>
 
 ## Capabilities
@@ -77,7 +78,7 @@ Open Quality Hub brings the entire quality lifecycle into one platform:
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**Key numbers:** 42 entities · 40 repositories · 25 controllers · 6 Flyway migrations · 10 performance indexes
+**Key numbers:** 51 entities · 47 repositories · 27 controllers · 8 Flyway migrations · 10 performance indexes
 
 ## Tech Stack
 
@@ -87,7 +88,7 @@ Open Quality Hub brings the entire quality lifecycle into one platform:
 | **Backend** | Java 21 · Spring Boot 3.2 · MapStruct 1.5 · Lombok · JJWT 0.12 · Caffeine Cache |
 | **Database** | PostgreSQL 17 · JSONB columns · Full-text search (GIN) · Partial indexes · Flyway migrations |
 | **AI** | Anthropic Claude API · Async analysis pipeline · Graceful degradation · Human feedback loop |
-| **Testing** | JUnit 5 · Mockito (563 unit tests) · Playwright (52 E2E tests) · JaCoCo coverage |
+| **Testing** | JUnit 5 · Mockito (664 unit tests) · Playwright (52 E2E tests) · JaCoCo coverage |
 | **DevOps** | Docker (all-in-one image) · GitHub Actions (CI/CD) · Multi-arch builds (amd64/arm64) · GHCR + Docker Hub |
 
 ## Getting Started
@@ -186,7 +187,7 @@ Full Swagger UI available at **http://localhost:8080/swagger-ui.html** after sta
 ## Testing
 
 ```bash
-# Backend unit tests (563 tests)
+# Backend unit tests (664 tests)
 cd backend && mvn test
 
 # E2E tests (52 Playwright tests)
