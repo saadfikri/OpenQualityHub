@@ -1,62 +1,40 @@
-# Open Quality Hub — Deployment Templates
+# Deployment
 
-One-click and platform-specific deployment configurations.
+Platform deployment configs. The standard self-hosted setup is `docker-compose.prod.yml` at the repo root.
 
-## Render.com
+## Render
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/saadfikri/OpenQualityHub)
 
-The `render.yaml` at the repo root defines:
-- Web service using `openqualityhub/openqualityhub:latest`
-- PostgreSQL 17 database (free plan)
-- Auto-generated JWT secret
+After the blueprint deploys, set `DATABASE_URL` to `jdbc:postgresql://<host>:5432/openqualityhub` using the internal host shown under your Render database's connection info.
 
 ## Railway
 
-1. Create a project at [railway.app](https://railway.app)
-2. Add a **PostgreSQL** plugin
-3. Connect this GitHub repo — Railway auto-detects `deploy/railway.toml`
-4. Set `JWT_SECRET` via `openssl rand -base64 48`
-5. Set `SPRING_PROFILES_ACTIVE=production`
+Create a project, add a **PostgreSQL** plugin, connect this repo. Set:
+```
+JWT_SECRET=$(openssl rand -base64 48)
+SPRING_PROFILES_ACTIVE=production
+```
 
 ## Fly.io
 
 ```bash
-fly auth login
-fly apps create openqualityhub
-fly postgres create --name openqualityhub-db
-fly postgres attach openqualityhub-db
-fly secrets set JWT_SECRET=$(openssl rand -base64 48)
-fly secrets set SPRING_PROFILES_ACTIVE=production
+fly apps create <app-name>
+fly postgres create --name <app-name>-db && fly postgres attach <app-name>-db
+fly secrets set JWT_SECRET=$(openssl rand -base64 48) SPRING_PROFILES_ACTIVE=production
 fly deploy --config deploy/fly.toml
 ```
 
+Change `app` and `primary_region` in `fly.toml` before deploying.
+
 ## Coolify
 
-Paste `deploy/coolify.yml` as a new **Docker Compose** service in your Coolify instance.
+New service → Docker Compose → paste `deploy/coolify.yml`.
 
 ## CapRover
 
-Available in the **CapRover one-click apps** catalog: search "Open Quality Hub".
+One-click app catalog → search **Open Quality Hub**.
 
 ## Portainer
 
-Available in the **Portainer Templates** catalog (stack template).
-
-## Standard Docker
-
-```bash
-docker run -d -p 9000:9000 \
-  -e DATABASE_URL=jdbc:postgresql://host:5432/openqualityhub \
-  -e DATABASE_USERNAME=postgres \
-  -e DATABASE_PASSWORD=secret \
-  -e JWT_SECRET=$(openssl rand -base64 48) \
-  openqualityhub/openqualityhub:latest
-```
-
-Or with Docker Compose (includes PostgreSQL):
-
-```bash
-cp .env.example .env   # edit JWT_SECRET and passwords
-docker compose -f docker-compose.prod.yml up -d
-```
+App templates catalog → **Open Quality Hub** stack.

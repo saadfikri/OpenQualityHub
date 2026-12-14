@@ -1,26 +1,20 @@
-# =============================================================
-# Open Quality Hub — Fly.io Configuration
-# https://fly.io/docs/reference/configuration/
-# =============================================================
-# Deploy:
-#   fly auth login
-#   fly apps create openqualityhub
-#   fly postgres create --name openqualityhub-db
-#   fly postgres attach openqualityhub-db
-#   fly secrets set JWT_SECRET=$(openssl rand -base64 48)
-#   fly secrets set SPRING_PROFILES_ACTIVE=production
-#   fly deploy
+# fly.toml — https://fly.io/docs/reference/configuration/
+#
+# Initial deploy:
+#   fly apps create <app-name>
+#   fly postgres create --name <app-name>-db && fly postgres attach <app-name>-db
+#   fly secrets set JWT_SECRET=$(openssl rand -base64 48) SPRING_PROFILES_ACTIVE=production
+#   fly deploy --config deploy/fly.toml
 
 app = "openqualityhub"
-primary_region = "cdg"      # Paris — change to your region
+primary_region = "cdg"
 
 [build]
   image = "openqualityhub/openqualityhub:latest"
 
 [env]
   SPRING_PROFILES_ACTIVE = "production"
-  # DATABASE_URL, DATABASE_USERNAME, DATABASE_PASSWORD
-  # are set automatically by `fly postgres attach`
+  # DATABASE_URL, DATABASE_USERNAME, DATABASE_PASSWORD injected by fly postgres attach
 
 [http_service]
   internal_port = 9000
