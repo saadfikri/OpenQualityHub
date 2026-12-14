@@ -1,0 +1,28 @@
+# =============================================================
+# Open Quality Hub — Railway Configuration
+# https://docs.railway.com/reference/config-as-code
+# =============================================================
+# Deploy on Railway:
+# 1. Create a new project at railway.app
+# 2. Add a PostgreSQL plugin
+# 3. Connect this GitHub repo
+# 4. Set environment variables (see below)
+# 5. Railway will auto-deploy on push
+
+[build]
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/"
+healthcheckTimeout = 60
+restartPolicyType = "on-failure"
+restartPolicyMaxRetries = 5
+
+# Required environment variables:
+# DATABASE_URL       → from Railway PostgreSQL plugin (set automatically)
+# DATABASE_USERNAME  → from Railway PostgreSQL plugin
+# DATABASE_PASSWORD  → from Railway PostgreSQL plugin
+# JWT_SECRET         → generate with: openssl rand -base64 48
+# SPRING_PROFILES_ACTIVE → production
+# ANTHROPIC_API_KEY  → optional, for AI failure analysis

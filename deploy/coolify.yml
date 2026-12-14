@@ -1,0 +1,42 @@
+# =============================================================
+# Open Quality Hub — Coolify Service Template
+# https://coolify.io/docs/services
+# =============================================================
+# To add to Coolify:
+# 1. Services → Add a New Service → Paste this YAML
+# 2. Or submit as a PR to coollabsio/coolify templates
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: openqualityhub
+      POSTGRES_USER: oqh
+      POSTGRES_PASSWORD: SERVICE_PASSWORD_POSTGRES
+    volumes:
+      - oqh-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oqh -d openqualityhub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  openqualityhub:
+    image: openqualityhub/openqualityhub:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "9000:9000"
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/openqualityhub
+      DATABASE_USERNAME: oqh
+      DATABASE_PASSWORD: SERVICE_PASSWORD_POSTGRES
+      JWT_SECRET: SERVICE_SECRET_JWT
+      SPRING_PROFILES_ACTIVE: production
+      ANTHROPIC_API_KEY: ""
+
+volumes:
+  oqh-postgres-data:
