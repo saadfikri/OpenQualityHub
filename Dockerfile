@@ -17,6 +17,8 @@
 FROM node:20-alpine AS frontend-build
 WORKDIR /app/frontend
 
+RUN apk upgrade --no-cache
+
 COPY frontend/package.json frontend/package-lock.json* ./
 RUN npm ci --no-audit --no-fund
 
@@ -26,6 +28,8 @@ RUN npm run build
 # ---- Stage 2: Build Backend ----
 FROM maven:3.9-eclipse-temurin-21-alpine AS backend-build
 WORKDIR /app/backend
+
+RUN apk upgrade --no-cache
 
 COPY backend/pom.xml .
 RUN mvn dependency:go-offline -B
@@ -40,8 +44,10 @@ RUN mvn package -DskipTests -B
 # ---- Stage 3: Runtime ----
 FROM eclipse-temurin:21-jre-alpine
 
-# Install nginx for static file serving + reverse proxy
-RUN apk add --no-cache nginx && \
+# Upgrade Alpine packages first (fixes known CVEs in musl, openssl, libcrypto, etc.)
+# then install nginx
+RUN apk upgrade --no-cache && \
+    apk add --no-cache nginx && \
     mkdir -p /run/nginx && \
     addgroup -S oqh && adduser -S oqh -G oqh && \
     chown -R oqh:oqh /run/nginx /var/lib/nginx /var/log/nginx
