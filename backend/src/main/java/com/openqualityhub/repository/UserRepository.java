@@ -32,4 +32,10 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     @Query("SELECT u FROM User u JOIN u.roles r WHERE r.name = :roleName AND u.deleted = false")
     List<User> findByRoleName(@Param("roleName") String roleName);
+
+    @EntityGraph(attributePaths = {"roles", "roles.permissions", "organization"})
+    Optional<User> findBySsoProviderIdAndSsoSubjectIdAndDeletedFalse(String ssoProviderId, String ssoSubjectId);
+
+    @EntityGraph(attributePaths = {"roles", "roles.permissions", "organization"})
+    Optional<User> findByEmailAndOrganizationIdAndDeletedFalse(String email, UUID organizationId);
 }

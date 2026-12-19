@@ -23,8 +23,19 @@ public class User extends BaseEntity {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(name = "password_hash", nullable = false)
+    @Column(name = "password_hash")
     private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auth_method", nullable = false, length = 20)
+    @Builder.Default
+    private AuthMethod authMethod = AuthMethod.LOCAL;
+
+    @Column(name = "sso_provider_id")
+    private String ssoProviderId;
+
+    @Column(name = "sso_subject_id")
+    private String ssoSubjectId;
 
     @Column(name = "first_name", nullable = false, length = 100)
     private String firstName;

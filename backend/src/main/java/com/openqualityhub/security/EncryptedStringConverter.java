@@ -89,8 +89,8 @@ public class EncryptedStringConverter implements AttributeConverter<String, Stri
             cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_LENGTH, iv));
             return new String(cipher.doFinal(encrypted));
         } catch (Exception e) {
-            log.error("Failed to decrypt field value (possible key rotation): {}. Returning raw value.", e.getMessage());
-            return dbData;
+            log.error("Failed to decrypt field value — possible encryption key mismatch or data corruption", e);
+            throw new IllegalStateException("Decryption failed. Verify APP_ENCRYPTION_KEY matches the key used to encrypt this data.", e);
         }
     }
 }

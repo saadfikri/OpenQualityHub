@@ -55,7 +55,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI();
-        if (!path.startsWith("/api/")) {
+        if (!path.startsWith("/api/") && !isSsoPath(path)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -83,17 +83,22 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     private int resolveLimit(String path) {
-        if (path.startsWith("/api/v1/auth/")) return authLimit;
+        if (path.startsWith("/api/v1/auth/") || isSsoPath(path)) return authLimit;
         if (path.startsWith("/api/v1/export")) return exportLimit;
         if (path.contains("/generate")) return generateLimit;
         return defaultLimit;
     }
 
     private String resolveBucket(String path) {
-        if (path.startsWith("/api/v1/auth/")) return "auth";
+        if (path.startsWith("/api/v1/auth/") || isSsoPath(path)) return "auth";
         if (path.startsWith("/api/v1/export")) return "export";
         if (path.contains("/generate")) return "generate";
         return "default";
+    }
+
+    private boolean isSsoPath(String path) {
+        return path.startsWith("/oauth2/") || path.startsWith("/login/oauth2/")
+            || path.startsWith("/saml2/") || path.startsWith("/login/saml2/");
     }
 
     private String resolveClientIp(HttpServletRequest request) {

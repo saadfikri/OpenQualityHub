@@ -1,17 +1,29 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { authApi } from '@/api/auth';
+import { ssoApi, type SsoLoginOption } from '@/api/sso';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [ssoProviders, setSsoProviders] = useState<SsoLoginOption[]>([]);
+
+  useEffect(() => {
+    const ssoError = searchParams.get('sso_error');
+    if (ssoError) setError(ssoError);
+
+    ssoApi.getLoginOptions()
+      .then(setSsoProviders)
+      .catch(() => {});
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,6 +87,27 @@ export function LoginPage() {
               {loading ? 'Signing in...' : 'Sign in'}
             </Button>
           </form>
+
+          {ssoProviders.length > 0 && (
+            <div className="mt-6 pt-6 border-t border-[var(--oqh-border)]">
+              <p className="text-xs text-[var(--oqh-text-muted)] text-center mb-3">Or sign in with SSO</p>
+              <div className="space-y-2">
+                {ssoProviders
+                  .filter((p) => p.loginUrl.startsWith('/'))
+                  .map((provider) => (
+                  <a
+                    key={provider.registrationId}
+                    href={provider.loginUrl}
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 w-full py-2.5 px-4 border border-[var(--oqh-border)] rounded-lg text-sm font-medium text-[var(--oqh-text)] hover:bg-gray-50 transition-colors"
+                  >
+                    <span className="text-xs text-[var(--oqh-text-muted)] uppercase">{provider.protocol}</span>
+                    {provider.name}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-6 pt-6 border-t border-[var(--oqh-border)]">
             <p className="text-xs text-[var(--oqh-text-muted)] text-center mb-3">Demo credentials</p>

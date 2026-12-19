@@ -11,6 +11,7 @@ import com.openqualityhub.exception.ResourceNotFoundException;
 import com.openqualityhub.repository.OrganizationRepository;
 import com.openqualityhub.repository.RoleRepository;
 import com.openqualityhub.repository.UserRepository;
+import com.openqualityhub.security.AuthResponseBuilder;
 import com.openqualityhub.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,7 @@ class AuthServiceImplTest {
     @Mock private RoleRepository roleRepository;
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private JwtService jwtService;
+    @Mock private AuthResponseBuilder authResponseBuilder;
     @Mock private AuthenticationManager authenticationManager;
 
     @InjectMocks
@@ -92,8 +94,11 @@ class AuthServiceImplTest {
             u.setId(UUID.randomUUID());
             return u;
         });
-        when(jwtService.generateAccessToken(any(), any(), any(), any())).thenReturn("access-token");
-        when(jwtService.generateRefreshToken(any())).thenReturn("refresh-token");
+        AuthResponse mockResponse = AuthResponse.builder()
+            .accessToken("access-token").refreshToken("refresh-token").tokenType("Bearer")
+            .userId(UUID.randomUUID()).email("new@example.com").displayName("New User")
+            .organizationId(DEFAULT_ORG_ID).permissions(Set.of("TEST_READ")).build();
+        when(authResponseBuilder.buildAuthResponse(any(User.class))).thenReturn(mockResponse);
 
         AuthResponse response = authService.register(req);
 
@@ -142,8 +147,11 @@ class AuthServiceImplTest {
 
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenReturn(user);
-        when(jwtService.generateAccessToken(any(), any(), any(), any())).thenReturn("access-token");
-        when(jwtService.generateRefreshToken(any())).thenReturn("refresh-token");
+        AuthResponse mockResponse = AuthResponse.builder()
+            .accessToken("access-token").refreshToken("refresh-token").tokenType("Bearer")
+            .userId(user.getId()).email("test@example.com").displayName("Test User")
+            .organizationId(DEFAULT_ORG_ID).permissions(Set.of("TEST_READ")).build();
+        when(authResponseBuilder.buildAuthResponse(any(User.class))).thenReturn(mockResponse);
 
         AuthResponse response = authService.login(req);
 
@@ -171,8 +179,11 @@ class AuthServiceImplTest {
         when(jwtService.isTokenValid("valid-refresh")).thenReturn(true);
         when(jwtService.extractUserId("valid-refresh")).thenReturn(user.getId());
         when(userRepository.findByIdAndDeletedFalse(user.getId())).thenReturn(Optional.of(user));
-        when(jwtService.generateAccessToken(any(), any(), any(), any())).thenReturn("new-access");
-        when(jwtService.generateRefreshToken(any())).thenReturn("new-refresh");
+        AuthResponse mockResponse = AuthResponse.builder()
+            .accessToken("new-access").refreshToken("new-refresh").tokenType("Bearer")
+            .userId(user.getId()).email("test@example.com").displayName("Test User")
+            .organizationId(DEFAULT_ORG_ID).permissions(Set.of("TEST_READ")).build();
+        when(authResponseBuilder.buildAuthResponse(any(User.class))).thenReturn(mockResponse);
 
         AuthResponse response = authService.refreshToken("valid-refresh");
 

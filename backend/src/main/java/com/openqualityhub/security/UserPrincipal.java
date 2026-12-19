@@ -24,7 +24,7 @@ public class UserPrincipal implements UserDetails {
         this.id = user.getId();
         this.organizationId = user.getOrganization().getId();
         this.email = user.getEmail();
-        this.password = user.getPasswordHash();
+        this.password = user.getPasswordHash() != null ? user.getPasswordHash() : "";
         this.active = user.isActive();
         this.authorities = user.getRoles().stream()
             .flatMap(role -> role.getPermissions().stream())

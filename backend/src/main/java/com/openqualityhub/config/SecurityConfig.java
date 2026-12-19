@@ -2,6 +2,11 @@ package com.openqualityhub.config;
 
 import com.openqualityhub.security.JwtAuthenticationFilter;
 import com.openqualityhub.security.RateLimitFilter;
+import com.openqualityhub.security.sso.DatabaseClientRegistrationRepository;
+import com.openqualityhub.security.sso.DatabaseRelyingPartyRegistrationRepository;
+import com.openqualityhub.security.sso.OidcAuthenticationSuccessHandler;
+import com.openqualityhub.security.sso.SamlAuthenticationSuccessHandler;
+import com.openqualityhub.security.sso.SsoAuthenticationFailureHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -37,6 +42,11 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final RateLimitFilter rateLimitFilter;
     private final UserDetailsService userDetailsService;
+    private final DatabaseClientRegistrationRepository clientRegistrationRepository;
+    private final DatabaseRelyingPartyRegistrationRepository relyingPartyRegistrationRepository;
+    private final OidcAuthenticationSuccessHandler oidcSuccessHandler;
+    private final SamlAuthenticationSuccessHandler samlSuccessHandler;
+    private final SsoAuthenticationFailureHandler ssoFailureHandler;
 
     @Value("${app.cors.allowed-origins:http://localhost:5173}")
     private String allowedOrigins;
@@ -56,12 +66,15 @@ public class SecurityConfig {
                     .preload(true))
                 .contentSecurityPolicy(csp -> csp.policyDirectives(
                     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-                    + "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'"))
+                    + "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self' https:"))
             )
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/register").permitAll()
+                .requestMatchers("/api/v1/auth/sso/providers").permitAll()
                 .requestMatchers("/api/v1/webhooks/**").permitAll()
+                .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
+                .requestMatchers("/saml2/**", "/login/saml2/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/api-docs/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
                 .requestMatchers("/actuator/**").authenticated()
@@ -69,6 +82,17 @@ public class SecurityConfig {
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll()
             )
+            .oauth2Login(oauth2 -> oauth2
+                .clientRegistrationRepository(clientRegistrationRepository)
+                .successHandler(oidcSuccessHandler)
+                .failureHandler(ssoFailureHandler)
+            )
+            .saml2Login(saml2 -> saml2
+                .relyingPartyRegistrationRepository(relyingPartyRegistrationRepository)
+                .successHandler(samlSuccessHandler)
+                .failureHandler(ssoFailureHandler)
+            )
+            .saml2Metadata(saml2 -> {})
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, FolderKanban, TestTube2, Database, ClipboardList, BarChart3, FileText, Rocket, Plug, GitBranch, ScrollText, Settings, LogOut, Smartphone, Bug, AlertTriangle, Gauge, Shield, BookOpen, Bell, BellRing, LibraryBig } from 'lucide-react';
+import { LayoutDashboard, Users, FolderKanban, TestTube2, Database, ClipboardList, BarChart3, FileText, Rocket, Plug, GitBranch, ScrollText, Settings, LogOut, Smartphone, Bug, AlertTriangle, Gauge, Shield, BookOpen, Bell, BellRing, LibraryBig, KeyRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 
@@ -31,6 +31,7 @@ const notificationsNav = [
   { name: 'Notification Channels', href: '/settings/notifications', icon: Bell },
   { name: 'Alert Rules', href: '/settings/alerts', icon: BellRing },
   { name: 'Scheduled Reports', href: '/settings/reports', icon: FileText },
+  { name: 'SSO Providers', href: '/settings/sso', icon: KeyRound },
 ];
 
 export function Sidebar() {

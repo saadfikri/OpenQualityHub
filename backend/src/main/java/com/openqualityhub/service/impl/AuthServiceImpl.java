@@ -10,6 +10,7 @@ import com.openqualityhub.exception.ResourceNotFoundException;
 import com.openqualityhub.repository.OrganizationRepository;
 import com.openqualityhub.repository.RoleRepository;
 import com.openqualityhub.repository.UserRepository;
+import com.openqualityhub.security.AuthResponseBuilder;
 import com.openqualityhub.security.JwtService;
 import com.openqualityhub.service.AuthService;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -37,6 +37,7 @@ public class AuthServiceImpl implements AuthService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final AuthResponseBuilder authResponseBuilder;
     private final AuthenticationManager authenticationManager;
 
     @org.springframework.beans.factory.annotation.Value("${app.security.registration-enabled:true}")
@@ -71,7 +72,7 @@ public class AuthServiceImpl implements AuthService {
         user = userRepository.save(user);
         log.info("Registered user: {} ({})", user.getEmail(), user.getId());
 
-        return buildAuthResponse(user);
+        return authResponseBuilder.buildAuthResponse(user);
     }
 
     @Override
@@ -88,7 +89,7 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
 
         log.info("User logged in: {}", user.getEmail());
-        return buildAuthResponse(user);
+        return authResponseBuilder.buildAuthResponse(user);
     }
 
     @Override
@@ -102,29 +103,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByIdAndDeletedFalse(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
 
-        return buildAuthResponse(user);
+        return authResponseBuilder.buildAuthResponse(user);
     }
 
-    private AuthResponse buildAuthResponse(User user) {
-        Set<String> permissions = user.getRoles().stream()
-            .flatMap(role -> role.getPermissions().stream())
-            .map(p -> p.getName())
-            .collect(Collectors.toSet());
-
-        String accessToken = jwtService.generateAccessToken(
-            user.getId(), user.getEmail(), user.getOrganization().getId().toString(), permissions
-        );
-        String refreshToken = jwtService.generateRefreshToken(user.getId());
-
-        return AuthResponse.builder()
-            .accessToken(accessToken)
-            .refreshToken(refreshToken)
-            .tokenType("Bearer")
-            .userId(user.getId())
-            .email(user.getEmail())
-            .displayName(user.getDisplayName())
-            .organizationId(user.getOrganization().getId())
-            .permissions(permissions)
-            .build();
-    }
 }

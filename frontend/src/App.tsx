@@ -39,6 +39,8 @@ import { AlertRulesPage } from '@/pages/settings/AlertRulesPage';
 import { ScheduledReportsPage } from '@/pages/settings/ScheduledReportsPage';
 import { DocsPage } from '@/pages/docs/DocsPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
+import { SsoCallbackPage } from '@/pages/auth/SsoCallbackPage';
+import { SsoSettingsPage } from '@/pages/settings/SsoSettingsPage';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { ReactNode } from 'react';
 
@@ -65,6 +67,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/auth/sso/callback" element={<SsoCallbackPage />} />
             <Route
               element={
                 <ProtectedRoute>
@@ -104,6 +107,7 @@ function App() {
               <Route path="/settings/notifications" element={<NotificationSettingsPage />} />
               <Route path="/settings/alerts" element={<AlertRulesPage />} />
               <Route path="/settings/reports" element={<ScheduledReportsPage />} />
+              <Route path="/settings/sso" element={<SsoSettingsPage />} />
               <Route path="/test-data" element={<TestDataPage />} />
               <Route path="/test-data/:id" element={<TestDataDetailPage />} />
               <Route path="/audit" element={<AuditTrailPage />} />
