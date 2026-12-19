@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ssoApi, type SsoProvider, type CreateSsoProviderRequest } from '@/api/sso';
+import { ssoApi, type CreateSsoProviderRequest } from '@/api/sso';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 
