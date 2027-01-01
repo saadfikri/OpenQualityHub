@@ -35,7 +35,7 @@ Open Quality Hub sits between CI and release:
 - **Flaky test detection** — stable fingerprinting separates genuinely broken tests from noise; trend charts show whether a test is getting worse
 - **AI failure analysis** — Claude categorizes failures into 9 root-cause buckets with confidence scoring, without reading logs manually
 - **Release readiness scoring** — 40/30/30 weighted score (pass rate, defect impact, automation coverage) with multi-role sign-off chain
-- **Maestro mobile testing** — the only platform with a native dashboard for Maestro flows; used by teams at Meta, Amazon, Stripe
+- **Maestro mobile testing** — the only platform with a native dashboard for Maestro flows
 - **Cross-team QA governance** — service catalog, 8-state request lifecycle, SLA monitoring, capacity planning
 
 <div align="center">
